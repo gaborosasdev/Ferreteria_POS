@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Inicio</title>
+</head>
+<body>
+  <h1>Bienvenido</h1>
+  <p>Usuario: <strong th:text="${email}"></strong></p>
+  <p>Rol: <span th:text="${roles}"></span></p>
+  <form th:action="@{/logout}" method="post">
+    <button type="submit">Cerrar sesión</button>
+  </form>
+</body>
+</html>
