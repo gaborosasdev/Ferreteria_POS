@@ -6,3 +6,4 @@ public enum EstadoConversacion {
     transferred,
     closed
 }
+
