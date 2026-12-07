@@ -28,7 +28,17 @@ public class CategoryController {
 
     @GetMapping("/admin/categories")
     public String list(Model model) {
-        model.addAttribute("categories", service.list());
+        var list = service.list();
+        var counts = service.productCounts();
+        long organized = counts.values().stream().mapToLong(Long::longValue).sum();
+        String main = list.stream()
+                .max(java.util.Comparator.comparingLong(c -> counts.getOrDefault(c.getId(), 0L)))
+                .filter(c -> counts.getOrDefault(c.getId(), 0L) > 0)
+                .map(Category::getName).orElse("—");
+        model.addAttribute("categories", list);
+        model.addAttribute("counts", counts);
+        model.addAttribute("organized", organized);
+        model.addAttribute("mainCategory", main);
         return "categories/list";
     }
 

@@ -3,12 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sin permiso</title>
+  <title>No tienes permiso · FerrePOS</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-  <h1>Sin permiso</h1>
-  <p>Tu usuario no tiene permiso para ver esta página.</p>
-  <p><a th:href="@{/}">Volver al inicio</a></p>
+<div class="err-page">
+  <div class="err-card">
+    <span class="brand">Ferre<b>POS</b></span>
+    <div class="err-code">403</div>
+    <h1>No tienes permiso</h1>
+    <p>Tu usuario no puede entrar a esta sección. Si crees que es un error, avisa al administrador.</p>
+    <a class="btn" th:href="@{/}">Volver al inicio</a>
+  </div>
+</div>
 </body>
 </html>

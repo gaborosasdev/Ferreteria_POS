@@ -3,12 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>No se pudo atender la solicitud</title>
+  <title>No pudimos procesar la solicitud · FerrePOS</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-  <h1>No se pudo atender la solicitud</h1>
-  <p>La solicitud no es válida. Vuelve al inicio e inténtalo de nuevo.</p>
-  <p><a th:href="@{/}">Volver al inicio</a></p>
+<div class="err-page">
+  <div class="err-card">
+    <span class="brand">Ferre<b>POS</b></span>
+    <div class="err-code">Error</div>
+    <h1>No pudimos procesar la solicitud</h1>
+    <p>Revisa los datos e inténtalo de nuevo.</p>
+    <a class="btn" th:href="@{/}">Volver al inicio</a>
+  </div>
+</div>
 </body>
 </html>

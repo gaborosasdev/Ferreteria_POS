@@ -1,41 +1,144 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-  <meta charset="UTF-8">
-  <title>Inicio</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Dashboard', 'dashboard', ~{::main})}">
 <body>
-  <h1>Bienvenido</h1>
-  <p>Usuario: <strong th:text="${email}"></strong></p>
-  <p>Rol: <span th:text="${roles}"></span></p>
+<main>
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Resumen general</div>
+      <h1>Tu negocio, de un vistazo</h1>
+      <p class="sub">Estos son los movimientos de tu ferretería hoy.</p>
+    </div>
+    <div class="head-actions">
+      <span class="btn secondary" style="pointer-events:none;font-weight:500" th:text="${todayLabel}">lunes 30 de noviembre de 2026</span>
+      <a class="btn" th:href="@{/pos/sale}"><svg class="ic"><use href="#i-plus"/></svg>Nueva venta</a>
+    </div>
+  </div>
 
-  <th:block th:if="${#strings.contains(roles,'CUSTOMER')}">
-    <p><a th:href="@{/chat}">Chatear con la ferretería</a></p>
-  </th:block>
+  <div class="kpis">
+    <div class="kpi">
+      <div class="top"><span>Ventas del día</span><svg class="ic"><use href="#i-cash"/></svg></div>
+      <div>
+        <div class="val">$<span th:text="${#numbers.formatDecimal(d.todayTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+        <div class="note">
+          <span th:if="${d.todayDelta != null}" th:class="${d.todayDelta.signum() >= 0} ? 'up' : 'down'"
+                th:text="${(d.todayDelta.signum() >= 0 ? '↗ +' : '↘ ') + d.todayDelta + '%'}">↗ +12.8%</span>
+          <span th:if="${d.todayDelta != null}">vs. ayer</span>
+          <span th:if="${d.todayDelta == null}" th:text="${d.todaySales} + (${d.todaySales == 1} ? ' venta hoy' : ' ventas hoy')">0 ventas hoy</span>
+        </div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="top"><span>Productos activos</span><svg class="ic"><use href="#i-box"/></svg></div>
+      <div>
+        <div class="val" th:text="${#numbers.formatInteger(d.activeProducts, 1, 'COMMA')}">0</div>
+        <div class="note">en tu catálogo</div>
+      </div>
+    </div>
+    <div class="kpi">
+      <div class="top"><span>Clientes</span><svg class="ic"><use href="#i-users"/></svg></div>
+      <div>
+        <div class="val" th:text="${#numbers.formatInteger(d.customers, 1, 'COMMA')}">0</div>
+        <div class="note"><span class="up" th:if="${d.newCustomersMonth > 0}" th:text="'+' + ${d.newCustomersMonth}">+8</span>
+          <span th:text="${d.newCustomersMonth > 0} ? 'este mes' : 'registrados'">este mes</span></div>
+      </div>
+    </div>
+    <div class="kpi alert-kpi">
+      <div class="top"><span>Inventario bajo</span><svg class="ic"><use href="#i-alert"/></svg></div>
+      <div>
+        <div class="val"><span th:text="${d.lowStockCount}">0</span> <small th:text="${d.lowStockCount == 1} ? 'producto' : 'productos'">productos</small></div>
+        <div class="note warn-text" th:text="${d.lowStockCount > 0} ? 'Requieren atención' : 'Todo en orden'">Requieren atención</div>
+      </div>
+    </div>
+  </div>
 
-  <th:block th:if="${#strings.contains(roles,'ADMIN') or #strings.contains(roles,'SELLER')}">
-    <h2>Operación</h2>
-    <p><a th:href="@{/pos/sale}">Caja (nueva venta)</a></p>
-    <p><a th:href="@{/pos/sales}">Ventas</a></p>
-    <p><a th:href="@{/pos/customers}">Clientes</a></p>
-    <p><a th:href="@{/pos/stock}">Inventario</a></p>
-    <p><a th:href="@{/pos/chat}">Bandeja de chats</a></p>
-  </th:block>
+  <div class="grid-2-1" style="margin-bottom:24px">
+    <section class="card">
+      <div class="card-head">
+        <div><h2>Ventas semanales</h2><div class="muted-sub" th:text="${d.weekRange}">24 – 30 de noviembre</div></div>
+      </div>
+      <div class="chart-total">
+        <span class="big">$<span th:text="${#numbers.formatDecimal(d.weekTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></span>
+        <span th:if="${d.weekDelta != null}" class="pill" th:classappend="${d.weekDelta.signum() >= 0} ? 'up' : 'down'"
+              th:text="${(d.weekDelta.signum() >= 0 ? '↗ +' : '↘ ') + d.weekDelta + '%'}">↗ 8.2%</span>
+        <span class="muted small" th:if="${d.weekDelta != null}">vs. semana anterior</span>
+      </div>
+      <svg class="chart" viewBox="0 0 700 250" role="img" aria-label="Ventas de los últimos 7 días">
+        <g th:each="t : ${d.ticks}">
+          <line class="grid" x1="10" x2="684" th:attr="y1=${t.y},y2=${t.y}"/>
+          <text class="lbl" x="10" dy="-5" th:attr="y=${t.y}" th:text="${t.label}">$0</text>
+        </g>
+        <defs>
+          <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f28c28" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#f28c28" stop-opacity=".02"/>
+          </linearGradient>
+        </defs>
+        <path th:attr="d=${d.areaPath}" fill="url(#area)"/>
+        <path class="line" th:attr="d=${d.linePath}"/>
+        <g th:each="p : ${d.points}">
+          <circle class="dotc" r="4.5" th:classappend="${p.last} ? 'last'" th:attr="cx=${p.x},cy=${p.y}"><title th:text="${p.label} + ': $' + ${#numbers.formatDecimal(p.total, 1, 'COMMA', 2, 'POINT')}"></title></circle>
+          <text class="lbl" text-anchor="middle" y="244" th:classappend="${p.last} ? 'last'" th:attr="x=${p.x}" th:text="${p.label}">Lun 30</text>
+        </g>
+      </svg>
+    </section>
 
-  <th:block th:if="${#strings.contains(roles,'ADMIN')}">
-    <h2>Administración</h2>
-    <p><a th:href="@{/admin/reports}">Reportes</a></p>
-    <p><a th:href="@{/admin/products}">Productos</a></p>
-    <p><a th:href="@{/admin/categories}">Categorías</a></p>
-    <p><a th:href="@{/admin/suppliers}">Proveedores</a></p>
-  </th:block>
+    <section class="card">
+      <div class="card-head">
+        <div><h2>Inventario bajo</h2><div class="muted-sub">Repón a tiempo y no pierdas una venta.</div></div>
+        <span class="badge warn" th:if="${d.lowStockCount > 0}" th:text="${d.lowStockCount} + (${d.lowStockCount == 1} ? ' alerta' : ' alertas')">12 alertas</span>
+      </div>
+      <ul class="row-list">
+        <li th:each="l : ${d.lowStock}">
+          <div><div class="t" th:text="${l.name}">Producto</div><div class="s" th:text="${l.sku}">SKU</div></div>
+          <div class="r">
+            <b th:classappend="${l.critical} ? 'crit' : 'low'"
+               th:text="${l.stock.stripTrailingZeros().toPlainString()} + ' ' + ${unitShort[l.unit]}">5 pza</b>
+            <span th:text="${l.critical} ? 'Crítico' : 'Bajo'">Crítico</span>
+          </div>
+        </li>
+        <li th:if="${#lists.isEmpty(d.lowStock)}"><span class="muted">Todo el inventario está por encima del mínimo.</span></li>
+      </ul>
+      <div class="card-foot"><a class="link" th:href="@{/pos/stock(view='low')}">Ver inventario</a><svg class="ic"><use href="#i-arrow"/></svg></div>
+    </section>
+  </div>
 
-  <h2>Mi cuenta</h2>
-  <p><a th:href="@{/account/password}">Cambiar contraseña</a></p>
+  <div class="grid-2-1">
+    <section class="card flush">
+      <div class="card-head" style="padding:24px 24px 0">
+        <div><h2>Últimas ventas</h2><div class="muted-sub">Las transacciones más recientes.</div></div>
+        <a class="link" th:href="@{/pos/sales}">Ver todas las ventas <svg class="ic"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl rtable">
+          <thead><tr><th>N.º de venta</th><th>Cliente</th><th>Hora</th><th>Pago</th><th class="num">Total</th><th>Estado</th></tr></thead>
+          <tbody>
+            <tr th:each="s : ${latestSales}">
+              <td class="primary strong" data-label="Venta"><a th:href="@{/pos/sales/{id}(id=${s.id})}" th:text="'#V-' + ${#numbers.formatInteger(s.id, 5, 'NONE')}">#V-00001</a></td>
+              <td data-label="Cliente" th:text="${s.customerName}">Cliente</td>
+              <td data-label="Fecha" th:text="${#temporals.format(s.saleDate, 'dd/MM HH:mm')}">14:32</td>
+              <td data-label="Pago" th:text="${payments[s.paymentMethod]}">Tarjeta</td>
+              <td class="num strong" data-label="Total">$<span th:text="${#numbers.formatDecimal(s.total, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+              <td data-label="Estado"><span class="badge" th:classappend="${s.cancelled} ? 'danger' : 'ok'" th:text="${s.cancelled} ? 'Cancelada' : 'Completada'">Completada</span></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(latestSales)}"><td colspan="6" class="empty">Todavía no hay ventas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-  <form th:action="@{/logout}" method="post">
-    <button type="submit">Cerrar sesión</button>
-  </form>
+    <section class="card">
+      <div class="card-head"><div><h2>Más vendidos</h2><div class="muted-sub">Por ingresos, ventas completadas.</div></div></div>
+      <ul class="row-list">
+        <li th:each="t : ${topProducts}">
+          <div><div class="t" th:text="${t.name}">Producto</div><div class="s" th:text="${t.sku}">SKU</div></div>
+          <div class="r"><b>$<span th:text="${#numbers.formatDecimal(t.revenue, 1, 'COMMA', 2, 'POINT')}">0.00</span></b>
+            <span th:text="${t.quantitySold.stripTrailingZeros().toPlainString()} + ' vendidos'">3 vendidos</span></div>
+        </li>
+        <li th:if="${#lists.isEmpty(topProducts)}"><span class="muted">Sin datos todavía.</span></li>
+      </ul>
+      <div class="card-foot" th:if="${isAdmin}"><a class="link" th:href="@{/admin/reports}">Ver reportes</a><svg class="ic"><use href="#i-arrow"/></svg></div>
+    </section>
+  </div>
+</main>
 </body>
 </html>

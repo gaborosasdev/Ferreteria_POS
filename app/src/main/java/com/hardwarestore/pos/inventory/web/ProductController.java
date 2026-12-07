@@ -1,6 +1,7 @@
 package com.hardwarestore.pos.inventory.web;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Controller;
@@ -16,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import jakarta.validation.Valid;
 
 import com.hardwarestore.pos.inventory.dto.ProductForm;
+import com.hardwarestore.pos.inventory.dto.StockCounts;
 import com.hardwarestore.pos.inventory.entity.Product;
 import com.hardwarestore.pos.inventory.service.CategoryService;
 import com.hardwarestore.pos.inventory.service.ProductService;
@@ -37,9 +39,24 @@ public class ProductController {
     }
 
     @GetMapping("/admin/products")
-    public String list(@RequestParam(required = false) String q, Model model) {
-        model.addAttribute("products", products.list(q));
+    public String list(@RequestParam(required = false) String q,
+                       @RequestParam(required = false) Long categoryId,
+                       @RequestParam(required = false) String status,
+                       @RequestParam(required = false, defaultValue = "all") String view,
+                       Model model) {
+        List<Product> base = products.list(q).stream()
+                .filter(p -> categoryId == null || p.getCategory().getId().equals(categoryId))
+                .filter(p -> !"active".equals(status) || p.isActive())
+                .filter(p -> !"inactive".equals(status) || !p.isActive())
+                .toList();
+
+        model.addAttribute("products", StockCounts.filter(base, view));
+        model.addAttribute("counts", StockCounts.of(base));
+        model.addAttribute("categories", categories.list());
         model.addAttribute("q", q == null ? "" : q);
+        model.addAttribute("categoryId", categoryId);
+        model.addAttribute("status", status == null ? "" : status);
+        model.addAttribute("view", view);
         return "products/list";
     }
 

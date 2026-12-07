@@ -1,90 +1,119 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Caja</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Punto de venta', 'pos', ~{::main})}">
 <body>
-  <nav><a th:href="@{/}">Inicio</a> <a th:href="@{/pos/sales}">Ventas</a> <a th:href="@{/pos/customers}">Clientes</a></nav>
-  <h1>Caja</h1>
-  <p class="msg" th:if="${message}" th:text="${message}"></p>
-  <p class="err" th:if="${error}" th:text="${error}"></p>
+<main>
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Operación diaria</div>
+      <h1>Punto de venta</h1>
+      <p class="sub">Encuentra, agrega y vende sin complicaciones.</p>
+    </div>
+    <div class="muted" style="text-align:right;font-size:13px"><span th:text="'Atiende: ' + ${currentName}">Atiende: María</span></div>
+  </div>
 
-  <div class="cols">
-    <!-- Productos -->
+  <div class="pos-grid">
     <section>
-      <h2>Productos</h2>
-      <form method="get" th:action="@{/pos/sale}">
-        <input type="text" name="q" th:value="${q}" placeholder="Nombre o código" autofocus>
-        <button type="submit">Buscar</button>
-        <a th:href="@{/pos/sale}" th:if="${q != ''}">Limpiar</a>
+      <form class="toolbar" method="get" th:action="@{/pos/sale}" style="margin-bottom:0">
+        <label class="search-box"><svg class="ic"><use href="#i-search"/></svg>
+          <input type="search" name="q" th:value="${q}" placeholder="Buscar por nombre o código" autofocus></label>
+        <input type="hidden" name="categoryId" th:value="${categoryId}" th:if="${categoryId != null}">
+        <button type="submit" class="btn secondary">Buscar</button>
       </form>
-      <table>
-        <thead><tr><th>Producto</th><th class="num">Precio</th><th class="num">Hay</th><th>Cantidad</th></tr></thead>
-        <tbody>
-          <tr th:each="p : ${results}">
-            <td><span th:text="${p.name}"></span><br><small th:text="${p.sku}"></small></td>
-            <td class="num" th:text="${#numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}"></td>
-            <td class="num" th:text="${p.stock.stripTrailingZeros().toPlainString()} + ' ' + ${p.unit}"></td>
-            <td>
-              <form th:action="@{/pos/sale/add}" method="post" class="inline">
-                <input type="hidden" name="productId" th:value="${p.id}">
-                <input type="hidden" name="q" th:value="${q}">
-                <input class="qty" type="number" name="quantity" value="1" min="0.001" step="any" required>
-                <button type="submit">Agregar</button>
-              </form>
-            </td>
-          </tr>
-          <tr th:if="${#lists.isEmpty(results)}"><td colspan="4">No hay productos con existencia para esa búsqueda.</td></tr>
-        </tbody>
-      </table>
+
+      <div class="chips">
+        <a class="chip" th:classappend="${categoryId == null} ? 'active'" th:href="@{/pos/sale(q=${q})}">Todos</a>
+        <a class="chip" th:each="c : ${categories}" th:classappend="${c.id == categoryId} ? 'active'"
+           th:href="@{/pos/sale(q=${q},categoryId=${c.id})}" th:text="${c.name}">Categoría</a>
+      </div>
+
+      <div class="products">
+        <article class="pcard" th:each="p : ${results}">
+          <div class="pic"><svg class="ic"><use href="#i-box"/></svg></div>
+          <div class="name" th:text="${p.name}">Producto</div>
+          <div class="sku" th:text="${p.sku}">SKU</div>
+          <div class="bottom">
+            <div>
+              <div class="price">$<span th:text="${#numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+              <div class="avail" th:classappend="${p.stock.compareTo(p.minStock) <= 0} ? 'low'"
+                   th:text="${p.stock.stripTrailingZeros().toPlainString()} + ' disponibles · por ' + ${p.unit == 'piece' ? 'pieza' : (p.unit == 'meter' ? 'metro' : (p.unit == 'liter' ? 'litro' : p.unit))}">48 disponibles</div>
+            </div>
+            <form th:action="@{/pos/sale/add}" method="post">
+              <input type="hidden" name="productId" th:value="${p.id}">
+              <input type="hidden" name="quantity" value="1">
+              <input type="hidden" name="q" th:value="${q}">
+              <input type="hidden" name="categoryId" th:value="${categoryId}" th:if="${categoryId != null}">
+              <button type="submit" class="plus" th:aria-label="'Agregar ' + ${p.name}"><svg class="ic"><use href="#i-plus"/></svg></button>
+            </form>
+          </div>
+        </article>
+      </div>
+      <p class="muted" style="margin-top:24px" th:if="${#lists.isEmpty(results)}">No hay productos con existencia para esa búsqueda.</p>
+      <p class="muted small" style="margin-top:24px" th:unless="${#lists.isEmpty(results)}" th:text="'Mostrando ' + ${#lists.size(results)} + ' productos con existencia · Precios en MXN, IVA incluido'">Mostrando</p>
     </section>
 
-    <!-- Carrito -->
-    <section>
-      <h2>Venta actual</h2>
-      <table>
-        <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Subtotal</th><th></th></tr></thead>
-        <tbody>
-          <tr th:each="l : ${cart.lines}">
-            <td th:text="${l.name}"></td>
-            <td class="num" th:text="${l.quantity.stripTrailingZeros().toPlainString()}"></td>
-            <td class="num" th:text="${#numbers.formatDecimal(l.subtotal, 1, 'COMMA', 2, 'POINT')}"></td>
-            <td>
-              <form th:action="@{/pos/sale/remove}" method="post" class="inline">
-                <input type="hidden" name="productId" th:value="${l.productId}">
-                <button type="submit" title="Quitar">✕</button>
-              </form>
-            </td>
-          </tr>
-          <tr th:if="${cart.empty}"><td colspan="4">El carrito está vacío.</td></tr>
-        </tbody>
-      </table>
+    <aside class="card cart-card">
+      <div class="cart-title">
+        <svg class="ic lg"><use href="#i-cart"/></svg>
+        <h2>Venta actual</h2>
+        <span class="muted small" th:text="${#lists.size(cart.lines)} + (${#lists.size(cart.lines) == 1} ? ' artículo' : ' artículos')">0 artículos</span>
+      </div>
 
-      <p class="total">Total: $<span th:text="${#numbers.formatDecimal(cart.total, 1, 'COMMA', 2, 'POINT')}"></span></p>
+      <div class="cart-empty" th:if="${cart.empty}">El carrito está vacío.<br><span class="small">Agrega productos con el botón +</span></div>
 
-      <form th:action="@{/pos/sale/checkout}" method="post">
+      <div class="cart-line" th:each="l : ${cart.lines}">
+        <div>
+          <div class="nm" th:text="${l.name}">Producto</div>
+          <div class="unit">$<span th:text="${#numbers.formatDecimal(l.unitPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span> / <span th:text="${unitShort[l.unit]}">pza</span></div>
+        </div>
+        <form th:action="@{/pos/sale/remove}" method="post" style="text-align:right">
+          <input type="hidden" name="productId" th:value="${l.productId}">
+          <button type="submit" class="icon-btn danger" title="Quitar" style="width:30px;height:30px"><svg class="ic sm"><use href="#i-trash"/></svg></button>
+        </form>
+        <div class="stepper">
+          <form class="inline" th:action="@{/pos/sale/decrease}" method="post">
+            <input type="hidden" name="productId" th:value="${l.productId}">
+            <button type="submit" aria-label="Quitar uno"><svg class="ic sm"><use href="#i-minus"/></svg></button>
+          </form>
+          <form class="inline" th:action="@{/pos/sale/set}" method="post">
+            <input type="hidden" name="productId" th:value="${l.productId}">
+            <input type="number" name="quantity" step="any" min="0" data-autosubmit aria-label="Cantidad"
+                   th:value="${l.quantity.stripTrailingZeros().toPlainString()}">
+          </form>
+          <form class="inline" th:action="@{/pos/sale/add}" method="post">
+            <input type="hidden" name="productId" th:value="${l.productId}">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" aria-label="Agregar uno"><svg class="ic sm"><use href="#i-plus"/></svg></button>
+          </form>
+        </div>
+        <div class="sub">$<span th:text="${#numbers.formatDecimal(l.subtotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+      </div>
+
+      <form th:action="@{/pos/sale/checkout}" method="post" style="margin-top:18px">
         <div class="field">
           <label for="customerId">Cliente</label>
-          <select id="customerId" name="customerId">
-            <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name}"
-                    th:selected="${c.id == defaultCustomerId}"></option>
-          </select>
+          <div class="select-box" style="flex-basis:auto">
+            <select id="customerId" name="customerId">
+              <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == defaultCustomerId}"></option>
+            </select><svg class="ic sm"><use href="#i-chevron"/></svg>
+          </div>
         </div>
-        <div class="field">
-          <label for="paymentMethod">Forma de pago</label>
-          <select id="paymentMethod" name="paymentMethod">
-            <option th:each="p : ${payments}" th:value="${p.key}" th:text="${p.value}"></option>
-          </select>
+        <div class="field" style="margin-bottom:0"><label>Forma de pago</label></div>
+        <div class="segmented" style="margin-top:6px">
+          <label th:each="p, st : ${payments}"><input type="radio" name="paymentMethod" th:value="${p.key}" th:checked="${st.first}"><span th:text="${p.value}">Efectivo</span></label>
         </div>
-        <button type="submit" th:disabled="${cart.empty}">Cobrar</button>
+
+        <div class="totals">
+          <div class="line"><span>Subtotal</span><span>$<span th:text="${#numbers.formatDecimal(cart.total, 1, 'COMMA', 2, 'POINT')}">0.00</span></span></div>
+          <div class="grand"><span>Total</span><b>$<span th:text="${#numbers.formatDecimal(cart.total, 1, 'COMMA', 2, 'POINT')}">0.00</span></b></div>
+        </div>
+        <button type="submit" class="btn block" th:disabled="${cart.empty}"><svg class="ic"><use href="#i-arrow"/></svg>Finalizar venta</button>
       </form>
-      <form th:action="@{/pos/sale/clear}" method="post" th:if="${!cart.empty}" style="margin-top:8px">
-        <button type="submit">Vaciar carrito</button>
+      <form th:action="@{/pos/sale/clear}" method="post" th:if="${!cart.empty}" style="margin-top:10px" data-confirm="¿Vaciar la venta actual?">
+        <button type="submit" class="btn secondary block">Vaciar carrito</button>
       </form>
-    </section>
+      <p class="muted small" style="margin-top:14px">Precios en MXN · IVA incluido. La venta se registra al confirmar el pago.</p>
+    </aside>
   </div>
+</main>
 </body>
 </html>

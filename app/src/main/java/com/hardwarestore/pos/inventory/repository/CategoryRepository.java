@@ -18,4 +18,8 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     @Query(value = "SELECT count(*) FROM hardware_store.product WHERE category_id = :id", nativeQuery = true)
     long countProducts(@Param("id") Long id);
+
+    /** Pares [category_id, cantidad de productos]. */
+    @Query(value = "SELECT category_id, count(*) FROM hardware_store.product GROUP BY category_id", nativeQuery = true)
+    List<Object[]> countProductsByCategory();
 }

@@ -1,28 +1,37 @@
-// Agrega un botón "Mostrar / Ocultar" junto a cada campo de contraseña de la página.
+// Agrega un botón con ícono de ojo a cada campo de contraseña (mostrar / ocultar).
 (function () {
-  var style = document.createElement('style');
-  style.textContent =
-    '.pw-wrap{display:flex;gap:6px;align-items:center}' +
-    '.pw-wrap input{flex:1;min-width:0}' +
-    '.pw-toggle{padding:8px 10px;font-size:14px;cursor:pointer;white-space:nowrap}';
-  document.head.appendChild(style);
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function icon(id) {
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'ic');
+    var use = document.createElementNS(NS, 'use');
+    use.setAttribute('href', '#' + id);
+    svg.appendChild(use);
+    return svg;
+  }
 
   document.querySelectorAll('input[type="password"]').forEach(function (input) {
-    var wrap = document.createElement('div');
+    var wrap = document.createElement('span');
     wrap.className = 'pw-wrap';
     input.parentNode.insertBefore(wrap, input);
     wrap.appendChild(input);
 
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'pw-toggle';
-    btn.textContent = 'Mostrar';
-    btn.setAttribute('aria-label', 'Mostrar u ocultar la contraseña');
-    btn.addEventListener('click', function () {
-      var hidden = input.type === 'password';
-      input.type = hidden ? 'text' : 'password';
-      btn.textContent = hidden ? 'Ocultar' : 'Mostrar';
-    });
+    btn.className = 'pw-btn';
+    btn.setAttribute('aria-label', 'Mostrar contraseña');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.appendChild(icon('i-eye'));
     wrap.appendChild(btn);
+
+    btn.addEventListener('click', function () {
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-label', show ? 'Ocultar contraseña' : 'Mostrar contraseña');
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.replaceChildren(icon(show ? 'i-eye-off' : 'i-eye'));
+      input.focus();
+    });
   });
 })();

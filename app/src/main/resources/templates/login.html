@@ -3,24 +3,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Iniciar sesión</title>
+  <title>Iniciar sesión · FerrePOS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-  <h1>Ferretería - Iniciar sesión</h1>
-  <p class="err" th:if="${param.error}">Correo o contraseña incorrectos</p>
-  <p class="msg" th:if="${param.logout}">Sesión cerrada</p>
-  <form th:action="@{/login}" method="post">
-    <div class="field">
-      <label for="username">Correo</label>
-      <input id="username" type="text" name="username" autocomplete="username" autofocus>
+<th:block th:replace="~{fragments/icons :: sprite}"></th:block>
+<div class="auth">
+  <section class="auth-side">
+    <div class="brand">Ferre<b>POS</b></div>
+    <div class="eyebrow">Tu ferretería, conectada</div>
+    <h1>Todo en orden.<br>Tu negocio,<br>en crecimiento.</h1>
+    <p class="lead">Menos tareas. Más oportunidades.<br>Gestiona tu ferretería desde un solo lugar.</p>
+    <div class="auth-points">
+      <div><svg class="ic"><use href="#i-check"/></svg>Ventas ágiles, del mostrador al cierre</div>
+      <div><svg class="ic"><use href="#i-check"/></svg>Inventario actualizado en cada movimiento</div>
+      <div><svg class="ic"><use href="#i-check"/></svg>Clientes mejor atendidos, siempre</div>
     </div>
-    <div class="field">
-      <label for="password">Contraseña</label>
-      <input id="password" type="password" name="password" autocomplete="current-password">
+    <div class="tagline">Hecho para construir grandes negocios.</div>
+  </section>
+
+  <section class="auth-main">
+    <div class="auth-box">
+      <h2>Bienvenido de nuevo</h2>
+      <p class="sub">Ingresa tus datos para continuar a FerrePOS.</p>
+
+      <div class="alert err" th:if="${param.error}" role="alert">Correo o contraseña incorrectos.</div>
+      <div class="alert ok" th:if="${param.logout}" role="status">Sesión cerrada.</div>
+
+      <form th:action="@{/login}" method="post">
+        <div class="field">
+          <label for="username">Correo electrónico</label>
+          <div class="input-icon"><svg class="ic"><use href="#i-mail"/></svg>
+            <input id="username" type="text" name="username" autocomplete="username" placeholder="tu@ferreteria.com" autofocus required></div>
+        </div>
+        <div class="field">
+          <label for="password">Contraseña</label>
+          <div class="input-icon"><svg class="ic"><use href="#i-lock"/></svg>
+            <input id="password" type="password" name="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required></div>
+        </div>
+        <button type="submit" class="btn" style="margin-top:12px">Iniciar sesión<svg class="ic"><use href="#i-arrow"/></svg></button>
+        <div class="secure"><svg class="ic sm"><use href="#i-shield"/></svg>Acceso seguro a tu negocio</div>
+      </form>
     </div>
-    <button type="submit">Entrar</button>
-  </form>
-  <script th:src="@{/js/password-toggle.js}"></script>
+    <div class="auth-foot">
+      <span>¿Necesitas ayuda? Contacta al administrador.</span>
+      <span>© 2026 FerrePOS · Todos los derechos reservados</span>
+    </div>
+  </section>
+</div>
+<script th:src="@{/js/password-toggle.js}"></script>
 </body>
 </html>

@@ -1,0 +1,98 @@
+<!--
+  Uso en cada página (el DOCTYPE va en la página):
+  <!DOCTYPE html>
+  <html xmlns:th="http://www.thymeleaf.org"
+        th:replace="~{fragments/layout :: layout('Título', 'clave-menu', ~{::main})}">
+  <body><main> … </main></body></html>
+-->
+<html th:fragment="layout(title, active, content)" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' · FerrePOS'">FerrePOS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<th:block th:replace="~{fragments/icons :: sprite}"></th:block>
+
+<div class="shell" th:classappend="${isStaff} ? '' : 'no-side'">
+
+  <!-- ===== menú lateral (solo personal) ===== -->
+  <aside class="sidebar" th:if="${isStaff}">
+    <div class="brand-wrap">
+      <div class="brand">Ferre<b>POS</b></div>
+      <div class="brand-sub">Punto de venta</div>
+    </div>
+    <div class="nav-label">Principal</div>
+    <nav class="nav">
+      <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'active'"><svg class="ic"><use href="#i-dashboard"/></svg>Dashboard</a>
+      <a th:href="@{/pos/sale}" th:classappend="${active == 'pos'} ? 'active'"><svg class="ic"><use href="#i-cart"/></svg>Punto de venta</a>
+      <a th:if="${isAdmin}" th:href="@{/admin/products}" th:classappend="${active == 'products'} ? 'active'"><svg class="ic"><use href="#i-box"/></svg>Productos</a>
+      <a th:if="${isAdmin}" th:href="@{/admin/categories}" th:classappend="${active == 'categories'} ? 'active'"><svg class="ic"><use href="#i-tag"/></svg>Categorías</a>
+      <a th:href="@{/pos/stock}" th:classappend="${active == 'stock'} ? 'active'"><svg class="ic"><use href="#i-archive"/></svg>Inventario</a>
+      <a th:href="@{/pos/sales}" th:classappend="${active == 'sales'} ? 'active'"><svg class="ic"><use href="#i-receipt"/></svg>Ventas</a>
+      <a th:href="@{/pos/customers}" th:classappend="${active == 'customers'} ? 'active'"><svg class="ic"><use href="#i-users"/></svg>Clientes</a>
+      <a th:if="${isAdmin}" th:href="@{/admin/suppliers}" th:classappend="${active == 'suppliers'} ? 'active'"><svg class="ic"><use href="#i-truck"/></svg>Proveedores</a>
+      <a th:href="@{/pos/chat}" th:classappend="${active == 'chat'} ? 'active'"><svg class="ic"><use href="#i-chat"/></svg>Chat de atención
+        <span class="count" th:if="${pendingChats != null and pendingChats > 0}" th:text="${pendingChats}">3</span></a>
+      <a th:if="${isAdmin}" th:href="@{/admin/reports}" th:classappend="${active == 'reports'} ? 'active'"><svg class="ic"><use href="#i-chart"/></svg>Reportes</a>
+    </nav>
+    <div class="side-card">
+      <strong><svg class="ic"><use href="#i-chat"/></svg>Siempre disponible</strong>
+      Tu asistente atiende consultas de precios y existencias.
+    </div>
+    <div class="side-status"><span class="dot"></span>En línea</div>
+  </aside>
+  <div class="scrim" data-nav-toggle></div>
+
+  <div class="main-col">
+    <!-- ===== barra superior ===== -->
+    <header class="topbar">
+      <button type="button" class="menu-btn" th:if="${isStaff}" data-nav-toggle aria-label="Abrir menú"><svg class="ic lg"><use href="#i-menu"/></svg></button>
+      <a th:href="@{/}" class="brand">Ferre<b>POS</b></a>
+      <form class="search" th:if="${isStaff}" method="get" th:action="@{/pos/sale}" role="search">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input type="search" name="q" placeholder="Buscar productos por nombre o código…" aria-label="Buscar productos">
+      </form>
+      <div class="spacer"></div>
+      <a class="bell" th:if="${isStaff}" th:href="@{/pos/chat}" aria-label="Chats pendientes">
+        <svg class="ic lg"><use href="#i-bell"/></svg>
+        <span class="pip" th:if="${pendingChats != null and pendingChats > 0}"></span>
+      </a>
+      <details class="usermenu">
+        <summary>
+          <div class="who"><b th:text="${currentName}">Usuario</b><span th:text="${currentRole}">Rol</span></div>
+          <svg class="ic lg avatar"><use href="#i-user"/></svg>
+          <svg class="ic sm"><use href="#i-chevron"/></svg>
+        </summary>
+        <div class="pop">
+          <a th:href="@{/account/password}"><svg class="ic"><use href="#i-key"/></svg>Cambiar contraseña</a>
+          <form th:action="@{/logout}" method="post"><button type="submit"><svg class="ic"><use href="#i-logout"/></svg>Cerrar sesión</button></form>
+        </div>
+      </details>
+    </header>
+
+    <div class="content">
+      <div class="alert ok" th:if="${message}" th:text="${message}" role="status"></div>
+      <div class="alert err" th:if="${error}" th:text="${error}" role="alert"></div>
+      <th:block th:replace="${content}">contenido</th:block>
+    </div>
+  </div>
+
+  <!-- ===== navegación inferior (móvil) ===== -->
+  <nav class="bottomnav" th:if="${isStaff}">
+    <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'active'"><svg class="ic lg"><use href="#i-dashboard"/></svg>Inicio</a>
+    <a th:href="@{/pos/sale}" th:classappend="${active == 'pos'} ? 'active'"><svg class="ic lg"><use href="#i-cart"/></svg>Venta</a>
+    <a th:if="${isAdmin}" th:href="@{/admin/products}" th:classappend="${active == 'products'} ? 'active'"><svg class="ic lg"><use href="#i-box"/></svg>Productos</a>
+    <a th:unless="${isAdmin}" th:href="@{/pos/stock}" th:classappend="${active == 'stock'} ? 'active'"><svg class="ic lg"><use href="#i-archive"/></svg>Inventario</a>
+    <button type="button" data-nav-toggle><svg class="ic lg"><use href="#i-more"/></svg>Más</button>
+  </nav>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/password-toggle.js}"></script>
+</body>
+</html>

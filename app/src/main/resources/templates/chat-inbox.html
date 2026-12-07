@@ -1,19 +1,26 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-  <meta charset="UTF-8">
-  <title>Bandeja de chats</title>
-</head>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Bandeja de chats', 'chat', ~{::main})}">
 <body>
-  <h1>Conversaciones de clientes</h1>
-  <p><a th:href="@{/}">Inicio</a> · <a th:href="@{/pos/chat}">Actualizar</a></p>
-  <p th:if="${#lists.isEmpty(items)}">No hay conversaciones activas.</p>
-  <ul>
-    <li th:each="i : ${items}">
-      <a th:href="@{/pos/chat/{id}(id=${i.conversationId})}"
-         th:text="'#' + ${i.conversationId} + ' — ' + ${i.customerName}"></a>
-      <span th:text="${i.assigned} ? '(la atiendo yo)' : (${i.status} == 'transferred' ? '(pidió vendedor)' : '(atiende el bot)')"></span>
-    </li>
-  </ul>
+<main>
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Atención al cliente</div>
+      <h1>Bandeja de chats</h1>
+      <p class="sub">Conversaciones de clientes que esperan o ya están contigo.</p>
+    </div>
+    <div class="head-actions"><a class="btn secondary" th:href="@{/pos/chat}"><svg class="ic"><use href="#i-history"/></svg>Actualizar</a></div>
+  </div>
+
+  <section class="card flush">
+    <a class="inbox-item" th:each="i : ${items}" th:href="@{/pos/chat/{id}(id=${i.conversationId})}">
+      <div class="avatar-c" th:text="${#strings.toUpperCase(#strings.substring(i.customerName, 0, 1))}">C</div>
+      <div class="grow"><b th:text="${i.customerName}">Cliente</b><span class="muted small" th:text="'Conversación #' + ${i.conversationId}">#1</span></div>
+      <span class="badge" th:classappend="${i.assigned} ? 'ok' : (${i.status == 'transferred'} ? 'warn' : 'neutral')"
+            th:text="${i.assigned} ? 'La atiendes tú' : (${i.status == 'transferred'} ? 'Pidió vendedor' : 'Atiende el bot')">Atiende el bot</span>
+      <svg class="ic"><use href="#i-arrow"/></svg>
+    </a>
+    <p class="empty" th:if="${#lists.isEmpty(items)}" style="padding:40px 24px">No hay conversaciones activas.</p>
+  </section>
+</main>
 </body>
 </html>

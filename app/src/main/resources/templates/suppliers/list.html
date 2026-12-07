@@ -1,34 +1,51 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Proveedores</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Proveedores', 'suppliers', ~{::main})}">
 <body>
-  <nav><a th:href="@{/}">Inicio</a></nav>
-  <h1>Proveedores</h1>
-  <p class="msg" th:if="${message}" th:text="${message}"></p>
-  <p class="err" th:if="${error}" th:text="${error}"></p>
-  <p><a class="btn" th:href="@{/admin/suppliers/new}">+ Nuevo proveedor</a></p>
-  <table>
-    <thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Estado</th><th></th></tr></thead>
-    <tbody>
-      <tr th:each="s : ${suppliers}" th:classappend="${!s.active} ? 'inactive'">
-        <td th:text="${s.name}"></td>
-        <td th:text="${s.phone}"></td>
-        <td th:text="${s.email}"></td>
-        <td th:text="${s.active} ? 'Activo' : 'Inactivo'"></td>
-        <td>
-          <a th:href="@{/admin/suppliers/{id}/edit(id=${s.id})}">Editar</a>
-          <form class="inline" th:action="@{/admin/suppliers/{id}/toggle(id=${s.id})}" method="post">
-            <button type="submit" th:text="${s.active} ? 'Desactivar' : 'Activar'"></button>
-          </form>
-        </td>
-      </tr>
-      <tr th:if="${#lists.isEmpty(suppliers)}"><td colspan="5">Todavía no hay proveedores.</td></tr>
-    </tbody>
-  </table>
+<main>
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Directorio comercial</div>
+      <h1>Proveedores</h1>
+      <p class="sub">Tus aliados para mantener el negocio en marcha.</p>
+    </div>
+    <div class="head-actions"><a class="btn" th:href="@{/admin/suppliers/new}"><svg class="ic"><use href="#i-plus"/></svg>Agregar proveedor</a></div>
+  </div>
+
+  <div class="kpis three">
+    <div class="kpi"><div class="top"><span>Proveedores registrados</span></div><div class="val" th:text="${#lists.size(suppliers)}">0</div></div>
+    <div class="kpi"><div class="top"><span>Proveedores activos</span></div><div class="val" th:text="${#lists.size(suppliers.?[active])}">0</div></div>
+    <div class="kpi"><div class="top"><span>Inactivos</span></div><div class="val" th:text="${#lists.size(suppliers.?[!active])}">0</div></div>
+  </div>
+
+  <div class="toolbar"><label class="search-box" style="max-width:560px"><svg class="ic"><use href="#i-search"/></svg>
+    <input type="search" data-filter="#sup-table" placeholder="Buscar empresa, teléfono o correo"></label></div>
+
+  <section class="card flush">
+    <div class="tbl-wrap">
+      <table class="tbl rtable" id="sup-table">
+        <thead><tr><th>Empresa</th><th>Teléfono</th><th>Correo electrónico</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+          <tr th:each="s : ${suppliers}" data-row th:classappend="${!s.active} ? 'inactive'">
+            <td class="primary strong" th:text="${s.name}">Empresa</td>
+            <td data-label="Teléfono" th:text="${s.phone}">55 0000 0000</td>
+            <td data-label="Correo" th:text="${s.email}">correo@ejemplo.com</td>
+            <td data-label="Estado"><span class="badge" th:classappend="${s.active} ? 'ok' : 'neutral'" th:text="${s.active} ? 'Activo' : 'Inactivo'">Activo</span></td>
+            <td class="actions-cell">
+              <div class="actions">
+                <a class="icon-btn" th:href="@{/admin/suppliers/{id}/edit(id=${s.id})}" title="Editar"><svg class="ic sm"><use href="#i-pencil"/></svg></a>
+                <form class="inline" th:action="@{/admin/suppliers/{id}/toggle(id=${s.id})}" method="post">
+                  <button type="submit" class="icon-btn" th:classappend="${s.active} ? 'danger' : 'ok'" th:title="${s.active} ? 'Desactivar' : 'Activar'">
+                    <svg class="ic sm"><use th:href="${s.active} ? '#i-power' : '#i-check'"/></svg></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(suppliers)}"><td colspan="5" class="empty">Todavía no hay proveedores.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl-foot"><span th:text="${#lists.size(suppliers)} + ' proveedores en total'">0 proveedores</span></div>
+  </section>
+</main>
 </body>
 </html>

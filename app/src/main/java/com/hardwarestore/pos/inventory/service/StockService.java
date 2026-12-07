@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.hardwarestore.pos.entity.AppUser;
 import com.hardwarestore.pos.repository.AppUserRepository;
 import com.hardwarestore.pos.inventory.dto.StockForm;
+import com.hardwarestore.pos.inventory.dto.StockLogRow;
 import com.hardwarestore.pos.inventory.dto.StockMovementRow;
 
 @Service
@@ -58,6 +59,37 @@ public class StockService {
                         rs.getString("reason"),
                         rs.getString("user_name")),
                 productId, limit);
+    }
+
+    @Transactional(readOnly = true)
+    public long movementsToday() {
+        Long n = jdbc.queryForObject(
+                "SELECT count(*) FROM hardware_store.stock_movement "
+              + "WHERE created_at >= (date_trunc('day', now() AT TIME ZONE 'America/Mexico_City') AT TIME ZONE 'America/Mexico_City')",
+                Long.class);
+        return n == null ? 0 : n;
+    }
+
+    /** Últimos movimientos de todos los productos. */
+    @Transactional(readOnly = true)
+    public List<StockLogRow> recentMovements(int limit) {
+        return jdbc.query(
+                "SELECT m.created_at, CAST(m.movement_type AS text) AS movement_type, p.name AS product_name, p.unit, "
+              + "       m.quantity, m.reason, u.name AS user_name "
+              + "FROM hardware_store.stock_movement m "
+              + "JOIN hardware_store.product p ON p.id = m.product_id "
+              + "LEFT JOIN hardware_store.app_user u ON u.id = m.user_id "
+              + "ORDER BY m.id DESC LIMIT ?",
+                (rs, n) -> new StockLogRow(
+                        rs.getObject("created_at", java.time.OffsetDateTime.class)
+                                .atZoneSameInstant(java.time.ZoneId.of("America/Mexico_City")).toOffsetDateTime(),
+                        rs.getString("movement_type"),
+                        rs.getString("product_name"),
+                        rs.getString("unit"),
+                        rs.getBigDecimal("quantity"),
+                        rs.getString("reason"),
+                        rs.getString("user_name")),
+                limit);
     }
 
     /** Deja solo el texto del RAISE EXCEPTION de la base, sin "ERROR:" ni el CONTEXT. */

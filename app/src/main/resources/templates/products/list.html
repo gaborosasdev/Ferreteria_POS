@@ -1,45 +1,78 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Productos</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Productos', 'products', ~{::main})}">
 <body>
-  <nav><a th:href="@{/}">Inicio</a></nav>
-  <h1>Productos</h1>
-  <p class="msg" th:if="${message}" th:text="${message}"></p>
-  <p class="err" th:if="${error}" th:text="${error}"></p>
+<main>
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Administración</div>
+      <h1>Productos</h1>
+      <p class="sub">Administra tu catálogo, precios y existencias.</p>
+    </div>
+    <div class="head-actions"><a class="btn" th:href="@{/admin/products/new}"><svg class="ic"><use href="#i-plus"/></svg>Agregar producto</a></div>
+  </div>
 
-  <form method="get" th:action="@{/admin/products}">
-    <input type="text" name="q" th:value="${q}" placeholder="Buscar por nombre o código">
-    <button type="submit">Buscar</button>
-    <a th:href="@{/admin/products}" th:if="${q != ''}">Limpiar</a>
+  <form class="toolbar" method="get" th:action="@{/admin/products}">
+    <label class="search-box"><svg class="ic"><use href="#i-search"/></svg>
+      <input type="search" name="q" th:value="${q}" placeholder="Buscar por nombre o código"></label>
+    <label class="select-box"><select name="categoryId" onchange="this.form.submit()">
+        <option value="">Todas las categorías</option>
+        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == categoryId}"></option>
+      </select><svg class="ic sm"><use href="#i-chevron"/></svg></label>
+    <label class="select-box"><select name="status" onchange="this.form.submit()">
+        <option value="" th:selected="${status == ''}">Todos los estados</option>
+        <option value="active" th:selected="${status == 'active'}">Activos</option>
+        <option value="inactive" th:selected="${status == 'inactive'}">Inactivos</option>
+      </select><svg class="ic sm"><use href="#i-chevron"/></svg></label>
+    <input type="hidden" name="view" th:value="${view}">
+    <button type="submit" class="btn secondary"><svg class="ic"><use href="#i-search"/></svg>Buscar</button>
   </form>
-  <p><a class="btn" th:href="@{/admin/products/new}">+ Nuevo producto</a></p>
 
-  <table>
-    <thead>
-      <tr><th>Código</th><th>Nombre</th><th>Categoría</th><th class="num">Precio</th><th class="num">Existencia</th><th>Estado</th><th></th></tr>
-    </thead>
-    <tbody>
-      <tr th:each="p : ${products}" th:classappend="${!p.active} ? 'inactive'">
-        <td th:text="${p.sku}"></td>
-        <td th:text="${p.name}"></td>
-        <td th:text="${p.category.name}"></td>
-        <td class="num" th:text="${#numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}"></td>
-        <td class="num" th:text="${p.stock.stripTrailingZeros().toPlainString()} + ' ' + ${p.unit}"></td>
-        <td th:text="${p.active} ? 'Activo' : 'Inactivo'"></td>
-        <td>
-          <a th:href="@{/admin/products/{id}/edit(id=${p.id})}">Editar</a>
-          <form class="inline" th:action="@{/admin/products/{id}/toggle(id=${p.id})}" method="post">
-            <button type="submit" th:text="${p.active} ? 'Desactivar' : 'Activar'"></button>
-          </form>
-        </td>
-      </tr>
-      <tr th:if="${#lists.isEmpty(products)}"><td colspan="7">No hay productos.</td></tr>
-    </tbody>
-  </table>
+  <nav class="tabs">
+    <a th:href="@{/admin/products(q=${q},categoryId=${categoryId},status=${status},view='all')}" th:classappend="${view == 'all'} ? 'active'">Todos los productos (<span th:text="${counts.all}">0</span>)</a>
+    <a th:href="@{/admin/products(q=${q},categoryId=${categoryId},status=${status},view='ok')}" th:classappend="${view == 'ok'} ? 'active'">Stock suficiente (<span th:text="${counts.ok}">0</span>)</a>
+    <a th:href="@{/admin/products(q=${q},categoryId=${categoryId},status=${status},view='low')}" th:classappend="${view == 'low'} ? 'active'">Stock bajo (<span th:text="${counts.low}">0</span>)</a>
+    <a th:href="@{/admin/products(q=${q},categoryId=${categoryId},status=${status},view='out')}" th:classappend="${view == 'out'} ? 'active'">Sin stock (<span th:text="${counts.out}">0</span>)</a>
+  </nav>
+
+  <section class="card flush">
+    <div class="tbl-wrap">
+      <table class="tbl rtable">
+        <thead><tr><th></th><th>Código</th><th>Nombre</th><th>Categoría</th><th class="num">Precio</th><th>Existencias</th><th>Unidad</th><th>Acciones</th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${products}" th:classappend="${!p.active} ? 'inactive'">
+            <td class="nolabel"><div class="thumb"><svg class="ic lg"><use href="#i-box"/></svg></div></td>
+            <td data-label="Código" th:text="${p.sku}">SKU</td>
+            <td class="primary strong" data-label="Nombre">
+              <span th:text="${p.name}">Nombre</span>
+              <span class="badge neutral" style="margin-left:6px" th:unless="${p.active}">Inactivo</span>
+            </td>
+            <td data-label="Categoría" th:text="${p.category.name}">Categoría</td>
+            <td class="num strong" data-label="Precio">$<span th:text="${#numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+            <td data-label="Existencias">
+              <span class="badge"
+                    th:classappend="${p.stock.signum() <= 0} ? 'danger' : (${p.stock.compareTo(p.minStock) <= 0} ? 'warn' : 'ok')"
+                    th:text="${p.stock.stripTrailingZeros().toPlainString()} + (${p.stock.signum() <= 0} ? ' · Sin stock' : (${p.stock.compareTo(p.minStock) <= 0} ? ' · Bajo' : ''))">48</span>
+            </td>
+            <td data-label="Unidad" th:text="${#strings.capitalize(p.unit == 'piece' ? 'pieza' : (p.unit == 'meter' ? 'metro' : (p.unit == 'liter' ? 'litro' : p.unit)))}">Pieza</td>
+            <td class="actions-cell">
+              <div class="actions">
+                <a class="icon-btn" th:href="@{/pos/stock/{id}(id=${p.id})}" title="Ver existencias y movimientos"><svg class="ic sm"><use href="#i-eye"/></svg></a>
+                <a class="icon-btn" th:href="@{/admin/products/{id}/edit(id=${p.id})}" title="Editar"><svg class="ic sm"><use href="#i-pencil"/></svg></a>
+                <form class="inline" th:action="@{/admin/products/{id}/toggle(id=${p.id})}" method="post"
+                      th:attr="data-confirm=${p.active} ? '¿Desactivar este producto? Dejará de aparecer en la caja.' : null">
+                  <button type="submit" class="icon-btn" th:classappend="${p.active} ? 'danger' : 'ok'"
+                          th:title="${p.active} ? 'Desactivar' : 'Activar'">
+                    <svg class="ic sm"><use th:href="${p.active} ? '#i-trash' : '#i-check'"/></svg></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(products)}"><td colspan="8" class="empty">No hay productos con esos filtros.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl-foot"><span>Mostrando <span th:text="${#lists.size(products)}">0</span> de <span th:text="${counts.all}">0</span> productos</span></div>
+  </section>
+</main>
 </body>
 </html>

@@ -3,12 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>No encontrado</title>
+  <title>No encontramos esa página · FerrePOS</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-  <h1>No encontrado</h1>
-  <p>La página que buscas no existe.</p>
-  <p><a th:href="@{/}">Volver al inicio</a></p>
+<div class="err-page">
+  <div class="err-card">
+    <span class="brand">Ferre<b>POS</b></span>
+    <div class="err-code">404</div>
+    <h1>No encontramos esa página</h1>
+    <p>La dirección no existe o fue movida.</p>
+    <a class="btn" th:href="@{/}">Volver al inicio</a>
+  </div>
+</div>
 </body>
 </html>

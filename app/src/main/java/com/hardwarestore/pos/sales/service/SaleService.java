@@ -25,6 +25,7 @@ import com.hardwarestore.pos.inventory.repository.ProductRepository;
 import com.hardwarestore.pos.repository.AppUserRepository;
 import com.hardwarestore.pos.sales.dto.CartLine;
 import com.hardwarestore.pos.sales.dto.CartView;
+import com.hardwarestore.pos.sales.dto.DaySummary;
 import com.hardwarestore.pos.sales.dto.SaleLine;
 import com.hardwarestore.pos.sales.dto.SaleRow;
 
@@ -83,6 +84,37 @@ public class SaleService {
                     + " " + p.getUnit() + " disponibles de " + p.getName() + ".");
         }
         cart.put(productId, wanted);
+    }
+
+    /** Resta una unidad; si queda en cero o menos, quita el renglón. */
+    public void decrease(Map<Long, BigDecimal> cart, Long productId) {
+        BigDecimal current = cart.get(productId);
+        if (current == null) {
+            return;
+        }
+        BigDecimal left = current.subtract(BigDecimal.ONE);
+        if (left.signum() <= 0) {
+            cart.remove(productId);
+        } else {
+            cart.put(productId, left);
+        }
+    }
+
+    /** Fija la cantidad exacta (0 o menos quita el renglón). Si no alcanza el stock, deja la cantidad anterior. */
+    public void setQuantity(Map<Long, BigDecimal> cart, Long productId, BigDecimal quantity) {
+        if (quantity == null || quantity.signum() <= 0) {
+            cart.remove(productId);
+            return;
+        }
+        BigDecimal previous = cart.remove(productId);
+        try {
+            addToCart(cart, productId, quantity);
+        } catch (IllegalArgumentException ex) {
+            if (previous != null) {
+                cart.put(productId, previous);
+            }
+            throw ex;
+        }
     }
 
     @Transactional(readOnly = true)
@@ -165,6 +197,24 @@ public class SaleService {
     @Transactional(readOnly = true)
     public List<SaleRow> recent(int limit) {
         return jdbc.query(SALE_SELECT + "ORDER BY s.id DESC LIMIT ?", this::mapSale, limit);
+    }
+
+    @Transactional(readOnly = true)
+    public List<SaleRow> recentByCustomer(Long customerId, int limit) {
+        return jdbc.query(SALE_SELECT + "WHERE s.customer_id = ? ORDER BY s.id DESC LIMIT ?", this::mapSale,
+                customerId, limit);
+    }
+
+    /** Ventas de hoy: completadas, monto y canceladas. */
+    @Transactional(readOnly = true)
+    public DaySummary today() {
+        return jdbc.queryForObject(
+                "SELECT count(*) FILTER (WHERE status = 'completed') AS completed, "
+              + "       COALESCE(sum(total) FILTER (WHERE status = 'completed'), 0) AS total, "
+              + "       count(*) FILTER (WHERE status = 'cancelled') AS cancelled "
+              + "FROM hardware_store.sale "
+              + "WHERE (sale_date AT TIME ZONE 'America/Mexico_City')::date = (now() AT TIME ZONE 'America/Mexico_City')::date",
+                (rs, n) -> new DaySummary(rs.getLong("completed"), rs.getBigDecimal("total"), rs.getLong("cancelled")));
     }
 
     @Transactional(readOnly = true)

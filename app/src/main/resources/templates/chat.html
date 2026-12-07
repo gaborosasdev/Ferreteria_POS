@@ -1,37 +1,65 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title th:text="${title}">Chat</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 16px; }
-    #log { height: 60vh; overflow-y: auto; border: 1px solid #ccc; border-radius: 8px; padding: 12px; background: #fafafa; }
-    .msg { margin: 8px 0; padding: 8px 12px; border-radius: 12px; max-width: 80%; white-space: pre-wrap; }
-    .customer { background: #dbeafe; margin-left: auto; }
-    .bot { background: #e5e7eb; }
-    .seller { background: #dcfce7; }
-    .who { font-size: 12px; color: #555; display: block; }
-    form { display: flex; gap: 8px; margin-top: 12px; }
-    input { flex: 1; padding: 10px; font-size: 16px; }
-    button { padding: 10px 16px; font-size: 16px; }
-    #error { color: #b91c1c; min-height: 1.2em; }
-  </style>
-</head>
-<body th:attr="data-conversation-id=${conversationId}">
-  <h1 th:text="${title}">Chat</h1>
-  <p><a th:href="@{/}">Inicio</a></p>
-  <form th:if="${staff}" th:action="@{/pos/chat/{id}/release(id=${conversationId})}" method="post" style="display:block;margin:0 0 8px">
-    <button type="submit">Devolver al bot</button>
-  </form>
-  <div id="log"></div>
-  <p id="error"></p>
-  <form id="form">
-    <input id="text" type="text" maxlength="2000" placeholder="Escribe tu mensaje…" autocomplete="off" required>
-    <button type="submit">Enviar</button>
-  </form>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Chat de atención', 'chat', ~{::main})}">
+<body>
+<main>
+  <div class="page-head">
+    <div>
+      <div class="eyebrow" th:text="${staff == true} ? 'Atención al cliente' : 'Atención al cliente'">Atención al cliente</div>
+      <h1 th:text="${staff == true} ? ${title} : 'Chat de atención'">Chat de atención</h1>
+      <p class="sub" th:text="${staff == true} ? 'Tú tomas la conversación; el cliente verá tus mensajes al instante.' : 'Respuestas claras para seguir con tu proyecto.'">Respuestas claras para seguir con tu proyecto.</p>
+    </div>
+    <div class="head-actions" th:if="${staff == true}">
+      <a class="btn secondary" th:href="@{/pos/chat}">Volver a la bandeja</a>
+      <form class="inline" th:action="@{/pos/chat/{id}/release(id=${conversationId})}" method="post">
+        <button type="submit" class="btn secondary"><svg class="ic"><use href="#i-undo"/></svg>Devolver al bot</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="chat-layout" id="chat" th:attr="data-conversation-id=${conversationId},data-staff=${staff == true}">
+    <section class="card chat-card">
+      <div class="chat-head">
+        <div class="badge-ic"><svg class="ic lg"><use href="#i-chat"/></svg></div>
+        <div><b th:text="${staff == true} ? 'Conversación con el cliente' : 'Asistente FerrePOS'">Asistente FerrePOS</b>
+          <small><span class="dot"></span> En línea</small></div>
+      </div>
+      <div id="log" aria-live="polite"></div>
+      <form class="chat-form" id="form">
+        <input id="text" type="text" maxlength="2000" autocomplete="off" required
+               th:placeholder="${staff == true} ? 'Escribe tu respuesta al cliente…' : 'Pregunta por un producto, precio o disponibilidad…'">
+        <button type="submit" class="btn">Enviar<svg class="ic"><use href="#i-send"/></svg></button>
+      </form>
+      <div id="error" role="alert"></div>
+    </section>
+
+    <div class="stack" th:if="${staff != true}">
+      <section class="card">
+        <h2>Tu catálogo, en la conversación</h2>
+        <p class="muted-sub">El asistente consulta la información de la ferretería para orientarte.</p>
+        <ul class="side-list">
+          <li><svg class="ic"><use href="#i-box"/></svg><div><b>Productos</b><span>Búsqueda por nombre o código</span></div></li>
+          <li><svg class="ic"><use href="#i-tag"/></svg><div><b>Precios</b><span>Precio vigente por unidad de medida</span></div></li>
+          <li><svg class="ic"><use href="#i-archive"/></svg><div><b>Disponibilidad</b><span>Existencias en tiempo real</span></div></li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>Prueba con una búsqueda</h2>
+        <div style="margin-top:8px">
+          <button type="button" class="suggest" data-suggest="cemento">Buscar «cemento» <svg class="ic sm"><use href="#i-arrow"/></svg></button>
+          <button type="button" class="suggest" data-suggest="cinta">Buscar «cinta» <svg class="ic sm"><use href="#i-arrow"/></svg></button>
+          <button type="button" class="suggest" data-suggest="taladro">Buscar «taladro» <svg class="ic sm"><use href="#i-arrow"/></svg></button>
+        </div>
+      </section>
+      <section class="card navy">
+        <svg class="ic lg" style="color:var(--orange)"><use href="#i-chat"/></svg>
+        <h2 style="margin:12px 0 8px">¿Prefieres hablar con alguien?</h2>
+        <p>Escribe «vendedor» y una persona del equipo continuará la conversación contigo.</p>
+      </section>
+    </div>
+  </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
   <script th:src="@{/js/chat.js}"></script>
+</main>
 </body>
 </html>

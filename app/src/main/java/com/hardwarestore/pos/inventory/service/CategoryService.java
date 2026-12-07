@@ -1,6 +1,8 @@
 package com.hardwarestore.pos.inventory.service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +23,16 @@ public class CategoryService {
     @Transactional(readOnly = true)
     public List<Category> list() {
         return categories.findAllByOrderByNameAsc();
+    }
+
+    /** id de categoría -> cantidad de productos. */
+    @Transactional(readOnly = true)
+    public Map<Long, Long> productCounts() {
+        Map<Long, Long> counts = new HashMap<>();
+        for (Object[] row : categories.countProductsByCategory()) {
+            counts.put(((Number) row[0]).longValue(), ((Number) row[1]).longValue());
+        }
+        return counts;
     }
 
     @Transactional(readOnly = true)

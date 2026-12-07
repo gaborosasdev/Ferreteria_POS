@@ -1,28 +1,47 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ventas</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Ventas', 'sales', ~{::main})}">
 <body>
-  <nav><a th:href="@{/}">Inicio</a> <a th:href="@{/pos/sale}">Caja</a></nav>
-  <h1>Ventas recientes</h1>
-  <table>
-    <thead><tr><th>#</th><th>Fecha</th><th>Cliente</th><th>Vendedor</th><th>Pago</th><th class="num">Total</th><th>Estado</th></tr></thead>
-    <tbody>
-      <tr th:each="s : ${sales}" th:classappend="${s.cancelled} ? 'inactive'">
-        <td><a th:href="@{/pos/sales/{id}(id=${s.id})}" th:text="${s.id}"></a></td>
-        <td th:text="${#temporals.format(s.saleDate, 'dd/MM/yyyy HH:mm')}"></td>
-        <td th:text="${s.customerName}"></td>
-        <td th:text="${s.sellerName}"></td>
-        <td th:text="${payments[s.paymentMethod]}"></td>
-        <td class="num" th:text="${#numbers.formatDecimal(s.total, 1, 'COMMA', 2, 'POINT')}"></td>
-        <td th:text="${s.cancelled} ? 'Cancelada' : 'Completada'"></td>
-      </tr>
-      <tr th:if="${#lists.isEmpty(sales)}"><td colspan="7">Todavía no hay ventas.</td></tr>
-    </tbody>
-  </table>
+<main>
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Operación diaria</div>
+      <h1>Ventas</h1>
+      <p class="sub">Consulta cada transacción y sus detalles.</p>
+    </div>
+    <div class="head-actions"><a class="btn" th:href="@{/pos/sale}"><svg class="ic"><use href="#i-plus"/></svg>Nueva venta</a></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="top"><span>Ventas del día</span></div><div class="val">$<span th:text="${#numbers.formatDecimal(today.total, 1, 'COMMA', 2, 'POINT')}">0.00</span></div></div>
+    <div class="kpi"><div class="top"><span>Completadas</span></div><div class="val" th:text="${today.completed}">0</div></div>
+    <div class="kpi"><div class="top"><span>Ticket promedio</span></div><div class="val">$<span th:text="${#numbers.formatDecimal(today.average, 1, 'COMMA', 2, 'POINT')}">0.00</span></div></div>
+    <div class="kpi"><div class="top"><span>Canceladas</span></div><div class="val" th:text="${today.cancelled}">0</div></div>
+  </div>
+
+  <div class="toolbar"><label class="search-box" style="max-width:560px"><svg class="ic"><use href="#i-search"/></svg>
+    <input type="search" data-filter="#sales-table" placeholder="Buscar por número de venta, cliente o vendedor"></label></div>
+
+  <section class="card flush">
+    <div class="tbl-wrap">
+      <table class="tbl rtable" id="sales-table">
+        <thead><tr><th>N.º de venta</th><th>Fecha y hora</th><th>Cliente</th><th>Vendedor</th><th class="num">Total</th><th>Estado</th><th>Pago</th><th>Detalle</th></tr></thead>
+        <tbody>
+          <tr th:each="s : ${sales}" data-row th:classappend="${s.cancelled} ? 'inactive'">
+            <td class="primary strong" th:text="'#V-' + ${#numbers.formatInteger(s.id, 5, 'NONE')}">#V-00001</td>
+            <td data-label="Fecha" th:text="${#temporals.format(s.saleDate, 'dd/MM/yyyy · HH:mm')}">30/11/2026 · 14:32</td>
+            <td data-label="Cliente" th:text="${s.customerName}">Cliente</td>
+            <td data-label="Vendedor" th:text="${s.sellerName}">Vendedor</td>
+            <td class="num strong" data-label="Total">$<span th:text="${#numbers.formatDecimal(s.total, 1, 'COMMA', 2, 'POINT')}">0.00</span></td>
+            <td data-label="Estado"><span class="badge" th:classappend="${s.cancelled} ? 'danger' : 'ok'" th:text="${s.cancelled} ? 'Cancelada' : 'Completada'">Completada</span></td>
+            <td data-label="Pago" th:text="${payments[s.paymentMethod]}">Tarjeta</td>
+            <td class="actions-cell"><a class="btn secondary sm" th:href="@{/pos/sales/{id}(id=${s.id})}"><svg class="ic sm"><use href="#i-eye"/></svg>Ver</a></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(sales)}"><td colspan="8" class="empty">Todavía no hay ventas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl-foot"><span th:text="'Mostrando las últimas ' + ${#lists.size(sales)} + ' transacciones'">Mostrando</span><span>Importes en MXN</span></div>
+  </section>
+</main>
 </body>
 </html>

@@ -1,26 +1,72 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Clientes</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Clientes', 'customers', ~{::main})}">
 <body>
-  <nav><a th:href="@{/}">Inicio</a> <a th:href="@{/pos/sale}">Caja</a></nav>
-  <h1>Clientes</h1>
-  <p class="msg" th:if="${message}" th:text="${message}"></p>
-  <p><a class="btn" th:href="@{/pos/customers/new}">+ Nuevo cliente</a></p>
-  <table>
-    <thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th></th></tr></thead>
-    <tbody>
-      <tr th:each="c : ${customers}">
-        <td th:text="${c.name}"></td>
-        <td th:text="${c.phone}"></td>
-        <td th:text="${c.email}"></td>
-        <td><a th:href="@{/pos/customers/{id}/edit(id=${c.id})}">Editar</a></td>
-      </tr>
-    </tbody>
-  </table>
+<main>
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Directorio comercial</div>
+      <h1>Clientes</h1>
+      <p class="sub">Conoce a tus clientes y su historial de compras.</p>
+    </div>
+    <div class="head-actions"><a class="btn" th:href="@{/pos/customers/new}"><svg class="ic"><use href="#i-plus"/></svg>Registrar cliente</a></div>
+  </div>
+
+  <div class="kpis three">
+    <div class="kpi"><div class="top"><span>Clientes registrados</span></div><div class="val" th:text="${#lists.size(customers)}">0</div></div>
+    <div class="kpi"><div class="top"><span>Nuevos este mes</span></div><div class="val" th:text="${newThisMonth}">0</div></div>
+    <div class="kpi"><div class="top"><span>Clientes recurrentes</span></div><div class="val" th:text="${recurring}">0</div><div class="note">Con 2 o más compras</div></div>
+  </div>
+
+  <div class="grid-2-1" th:classappend="${selected == null} ? 'single'" th:styleappend="${selected == null} ? 'grid-template-columns:1fr' : ''">
+    <div>
+      <div class="toolbar"><label class="search-box"><svg class="ic"><use href="#i-search"/></svg>
+        <input type="search" data-filter="#cus-table" placeholder="Buscar nombre, teléfono o correo"></label></div>
+      <section class="card flush">
+        <div class="tbl-wrap">
+          <table class="tbl rtable" id="cus-table">
+            <thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo electrónico</th><th>Acciones</th></tr></thead>
+            <tbody>
+              <tr th:each="c : ${customers}" data-row th:classappend="${selected != null and selected.id == c.id} ? 'sel'">
+                <td class="primary"><span class="strong" th:text="${c.name}">Nombre</span>
+                  <span class="sub" th:text="${c.purchases} + (${c.purchases == 1} ? ' compra' : ' compras')">3 compras</span></td>
+                <td data-label="Teléfono" th:text="${c.phone}">—</td>
+                <td data-label="Correo" th:text="${c.email}">—</td>
+                <td class="actions-cell">
+                  <div class="actions">
+                    <a class="icon-btn" th:href="@{/pos/customers(selected=${c.id})}" title="Ver historial de compras"><svg class="ic sm"><use href="#i-history"/></svg></a>
+                    <a class="icon-btn" th:href="@{/pos/customers/{id}/edit(id=${c.id})}" title="Editar"><svg class="ic sm"><use href="#i-pencil"/></svg></a>
+                  </div>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(customers)}"><td colspan="4" class="empty">Todavía no hay clientes.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl-foot"><span th:text="'Mostrando ' + ${#lists.size(customers)} + ' clientes'">Mostrando 6 clientes</span></div>
+      </section>
+    </div>
+
+    <aside class="card" th:if="${selected != null}">
+      <div class="eyebrow">Historial de compras</div>
+      <h2 style="font-size:24px;margin:8px 0 4px" th:text="${selected.name}">Cliente</h2>
+      <p class="muted small" th:text="${selected.phone} ?: ${selected.email} ?: ''">contacto</p>
+      <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
+      <p class="muted" th:text="${selected.purchases} + (${selected.purchases == 1} ? ' compra realizada' : ' compras realizadas')">12 compras realizadas</p>
+      <div style="font-size:32px;font-weight:700;letter-spacing:-.02em;margin:6px 0">$<span th:text="${#numbers.formatDecimal(selected.total, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+      <p class="muted small">Acumulado en compras · MXN</p>
+      <h3 style="font-size:16px;margin:22px 0 6px">Últimas transacciones</h3>
+      <ul class="row-list">
+        <li th:each="s : ${history}">
+          <div><a class="t" th:href="@{/pos/sales/{id}(id=${s.id})}" th:text="'#V-' + ${#numbers.formatInteger(s.id, 5, 'NONE')}">#V-00001</a>
+            <div class="s" th:text="${#temporals.format(s.saleDate, 'dd/MM/yyyy')}">01/01/2026</div></div>
+          <div class="r"><b>$<span th:text="${#numbers.formatDecimal(s.total, 1, 'COMMA', 2, 'POINT')}">0.00</span></b>
+            <span th:if="${s.cancelled}" class="crit">Cancelada</span></div>
+        </li>
+        <li th:if="${#lists.isEmpty(history)}"><span class="muted">Aún no tiene compras.</span></li>
+      </ul>
+      <a class="btn secondary block" style="margin-top:14px" th:href="@{/pos/sales}"><svg class="ic"><use href="#i-history"/></svg>Ver ventas</a>
+    </aside>
+  </div>
+</main>
 </body>
 </html>

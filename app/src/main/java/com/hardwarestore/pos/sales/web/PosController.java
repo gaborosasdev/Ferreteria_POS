@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.hardwarestore.pos.chat.entity.Customer;
+import com.hardwarestore.pos.inventory.service.CategoryService;
 import com.hardwarestore.pos.inventory.service.ProductService;
 import com.hardwarestore.pos.sales.service.CustomerService;
 import com.hardwarestore.pos.sales.service.SaleService;
@@ -29,24 +30,32 @@ public class PosController {
     private final SaleService sales;
     private final ProductService products;
     private final CustomerService customers;
+    private final CategoryService categories;
 
-    public PosController(SaleService sales, ProductService products, CustomerService customers) {
+    public PosController(SaleService sales, ProductService products, CustomerService customers,
+                         CategoryService categories) {
         this.sales = sales;
         this.products = products;
         this.customers = customers;
+        this.categories = categories;
     }
 
     // ---------- caja ----------
 
     @GetMapping("/pos/sale")
-    public String pos(@RequestParam(required = false) String q, HttpSession session, Model model) {
+    public String pos(@RequestParam(required = false) String q,
+                      @RequestParam(required = false) Long categoryId,
+                      HttpSession session, Model model) {
         var cart = cart(session);
         var customerList = customers.list();
 
         model.addAttribute("q", q == null ? "" : q);
         model.addAttribute("results", products.list(q).stream()
                 .filter(p -> p.isActive() && p.getStock().signum() > 0)
-                .limit(30).toList());
+                .filter(p -> categoryId == null || p.getCategory().getId().equals(categoryId))
+                .limit(60).toList());
+        model.addAttribute("categories", categories.list());
+        model.addAttribute("categoryId", categoryId);
         model.addAttribute("cart", sales.view(cart));
         model.addAttribute("customers", customerList);
         model.addAttribute("defaultCustomerId", customerList.stream()
@@ -58,13 +67,32 @@ public class PosController {
 
     @PostMapping("/pos/sale/add")
     public String add(@RequestParam Long productId, @RequestParam BigDecimal quantity,
-                      @RequestParam(required = false) String q, HttpSession session, RedirectAttributes flash) {
+                      @RequestParam(required = false) String q,
+                      @RequestParam(required = false) Long categoryId,
+                      HttpSession session, RedirectAttributes flash) {
         try {
             sales.addToCart(cart(session), productId, quantity);
         } catch (IllegalArgumentException ex) {
             flash.addFlashAttribute("error", ex.getMessage());
         }
-        return backToPos(q);
+        return backToPos(q, categoryId);
+    }
+
+    @PostMapping("/pos/sale/decrease")
+    public String decrease(@RequestParam Long productId, HttpSession session) {
+        sales.decrease(cart(session), productId);
+        return POS;
+    }
+
+    @PostMapping("/pos/sale/set")
+    public String setQuantity(@RequestParam Long productId, @RequestParam(required = false) BigDecimal quantity,
+                              HttpSession session, RedirectAttributes flash) {
+        try {
+            sales.setQuantity(cart(session), productId, quantity);
+        } catch (IllegalArgumentException ex) {
+            flash.addFlashAttribute("error", ex.getMessage());
+        }
+        return POS;
     }
 
     @PostMapping("/pos/sale/remove")
@@ -99,6 +127,7 @@ public class PosController {
     @GetMapping("/pos/sales")
     public String list(Model model) {
         model.addAttribute("sales", sales.recent(50));
+        model.addAttribute("today", sales.today());
         model.addAttribute("payments", SaleService.PAYMENT_LABELS);
         return "sale/list";
     }
@@ -127,8 +156,17 @@ public class PosController {
 
     // ---------- ayudas ----------
 
-    private String backToPos(String q) {
-        return q == null || q.isBlank() ? POS : POS + "?q=" + java.net.URLEncoder.encode(q, java.nio.charset.StandardCharsets.UTF_8);
+    private String backToPos(String q, Long categoryId) {
+        StringBuilder url = new StringBuilder(POS);
+        String sep = "?";
+        if (q != null && !q.isBlank()) {
+            url.append(sep).append("q=").append(java.net.URLEncoder.encode(q, java.nio.charset.StandardCharsets.UTF_8));
+            sep = "&";
+        }
+        if (categoryId != null) {
+            url.append(sep).append("categoryId=").append(categoryId);
+        }
+        return url.toString();
     }
 
     @SuppressWarnings("unchecked")

@@ -1,32 +1,31 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title th:text="${title}">Proveedor</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Proveedor', 'suppliers', ~{::main})}">
 <body>
-  <nav><a th:href="@{/}">Inicio</a> <a th:href="@{/admin/suppliers}">Proveedores</a></nav>
-  <h1 th:text="${title}">Proveedor</h1>
-  <form th:action="${action}" th:object="${form}" method="post">
+<main>
+  <div class="page-head"><div><div class="eyebrow">Directorio comercial</div><h1 th:text="${title}">Proveedor</h1></div></div>
+  <form class="card form-card" th:action="${action}" th:object="${form}" method="post">
     <div class="field">
-      <label for="name">Nombre</label>
+      <label for="name">Nombre de la empresa</label>
       <input id="name" type="text" th:field="*{name}" maxlength="120" required>
       <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
     </div>
-    <div class="field">
-      <label for="phone">Teléfono (opcional)</label>
-      <input id="phone" type="text" th:field="*{phone}" maxlength="20">
-      <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+    <div class="form-grid">
+      <div class="field">
+        <label for="phone">Teléfono (opcional)</label>
+        <input id="phone" type="text" th:field="*{phone}" maxlength="20">
+        <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+      </div>
+      <div class="field">
+        <label for="email">Correo (opcional)</label>
+        <input id="email" type="email" th:field="*{email}" maxlength="150">
+        <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+      </div>
     </div>
-    <div class="field">
-      <label for="email">Correo (opcional)</label>
-      <input id="email" type="email" th:field="*{email}" maxlength="150">
-      <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+    <div class="form-actions">
+      <button type="submit" class="btn">Guardar proveedor</button>
+      <a class="btn secondary" th:href="@{/admin/suppliers}">Cancelar</a>
     </div>
-    <button type="submit">Guardar</button>
-    <a th:href="@{/admin/suppliers}">Cancelar</a>
   </form>
+</main>
 </body>
 </html>

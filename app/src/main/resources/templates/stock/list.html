@@ -1,36 +1,85 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Inventario</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Inventario', 'stock', ~{::main})}">
 <body>
-  <nav><a th:href="@{/}">Inicio</a></nav>
-  <h1>Inventario</h1>
-  <p class="msg" th:if="${message}" th:text="${message}"></p>
+<main>
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Control de almacén</div>
+      <h1>Inventario</h1>
+      <p class="sub">Cada entrada y salida, bajo control.</p>
+    </div>
+  </div>
 
-  <form method="get" th:action="@{/pos/stock}">
-    <input type="text" name="q" th:value="${q}" placeholder="Buscar por nombre o código">
-    <button type="submit">Buscar</button>
-    <a th:href="@{/pos/stock}" th:if="${q != ''}">Limpiar</a>
+  <div class="kpis">
+    <a class="kpi" th:href="@{/pos/stock(view='ok')}"><div class="top"><span>Stock suficiente</span></div><div class="val" th:text="${counts.ok}">0</div></a>
+    <a class="kpi" th:href="@{/pos/stock(view='low')}"><div class="top"><span>Stock bajo</span></div><div><div class="val" th:text="${counts.low}">0</div><div class="note warn-text">Reponer</div></div></a>
+    <a class="kpi" th:href="@{/pos/stock(view='out')}"><div class="top"><span>Sin existencias</span></div><div class="val" th:text="${counts.out}">0</div></a>
+    <div class="kpi"><div class="top"><span>Movimientos de hoy</span></div><div class="val" th:text="${movementsToday}">0</div></div>
+  </div>
+
+  <form class="toolbar" method="get" th:action="@{/pos/stock}">
+    <label class="search-box"><svg class="ic"><use href="#i-search"/></svg>
+      <input type="search" name="q" th:value="${q}" placeholder="Buscar por nombre o código"></label>
+    <label class="select-box"><select name="categoryId" onchange="this.form.submit()">
+        <option value="">Todas las categorías</option>
+        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == categoryId}"></option>
+      </select><svg class="ic sm"><use href="#i-chevron"/></svg></label>
+    <label class="select-box"><select name="view" onchange="this.form.submit()">
+        <option value="all" th:selected="${view == 'all'}">Todos los estados</option>
+        <option value="ok" th:selected="${view == 'ok'}">Disponible</option>
+        <option value="low" th:selected="${view == 'low'}">Stock bajo</option>
+        <option value="out" th:selected="${view == 'out'}">Sin existencias</option>
+      </select><svg class="ic sm"><use href="#i-chevron"/></svg></label>
+    <button type="submit" class="btn secondary">Buscar</button>
   </form>
-  <p><small>Las filas en amarillo están en o por debajo del stock mínimo.</small></p>
 
-  <table>
-    <thead><tr><th>Código</th><th>Producto</th><th class="num">Existencia</th><th class="num">Mínimo</th><th></th></tr></thead>
-    <tbody>
-      <tr th:each="p : ${products}" th:if="${p.active}"
-          th:classappend="${p.stock.compareTo(p.minStock) <= 0} ? 'low'">
-        <td th:text="${p.sku}"></td>
-        <td th:text="${p.name}"></td>
-        <td class="num" th:text="${p.stock.stripTrailingZeros().toPlainString()} + ' ' + ${p.unit}"></td>
-        <td class="num" th:text="${p.minStock.stripTrailingZeros().toPlainString()}"></td>
-        <td><a th:href="@{/pos/stock/{id}(id=${p.id})}">Registrar / ver movimientos</a></td>
-      </tr>
-      <tr th:if="${#lists.isEmpty(products)}"><td colspan="5">No hay productos.</td></tr>
-    </tbody>
-  </table>
+  <section class="card flush" style="margin-bottom:24px">
+    <div class="card-head" style="padding:24px 24px 4px"><h2>Existencias por producto</h2>
+      <span class="muted small" th:text="${#lists.size(products)} + ' productos activos'">0 productos</span></div>
+    <div class="tbl-wrap">
+      <table class="tbl rtable">
+        <thead><tr><th>Código</th><th>Producto</th><th class="num">Existencias</th><th class="num">Stock mínimo</th><th>Unidad</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${products}">
+            <td th:text="${p.sku}">SKU</td>
+            <td class="primary strong" th:text="${p.name}">Producto</td>
+            <td class="num" data-label="Existencias"
+                th:classappend="${p.stock.signum() <= 0} ? 'crit' : (${p.stock.compareTo(p.minStock) <= 0} ? 'low')"
+                th:text="${p.stock.stripTrailingZeros().toPlainString()}">48</td>
+            <td class="num" data-label="Mínimo" th:text="${p.minStock.stripTrailingZeros().toPlainString()}">10</td>
+            <td data-label="Unidad" th:text="${unitShort[p.unit]}">pza</td>
+            <td data-label="Estado"><span class="badge"
+                  th:classappend="${p.stock.signum() <= 0} ? 'danger' : (${p.stock.compareTo(p.minStock) <= 0} ? 'warn' : 'ok')"
+                  th:text="${p.stock.signum() <= 0} ? 'Sin existencias' : (${p.stock.compareTo(p.minStock) <= 0} ? 'Stock bajo' : 'Disponible')">Disponible</span></td>
+            <td class="actions-cell"><a class="btn secondary sm" th:href="@{/pos/stock/{id}(id=${p.id})}">Registrar / ver</a></td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(products)}"><td colspan="7" class="empty">No hay productos con esos filtros.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card flush">
+    <div class="card-head" style="padding:24px 24px 4px"><h2>Historial de movimientos</h2><span class="muted small">Los 8 más recientes</span></div>
+    <div class="tbl-wrap">
+      <table class="tbl rtable">
+        <thead><tr><th>Fecha</th><th>Tipo</th><th>Producto</th><th class="num">Cantidad</th><th>Motivo</th><th>Responsable</th></tr></thead>
+        <tbody>
+          <tr th:each="m : ${log}">
+            <td th:text="${#temporals.format(m.createdAt, 'dd/MM HH:mm')}">14:32</td>
+            <td data-label="Tipo"><span th:class="${m.quantity.signum() > 0} ? 'up' : 'down'"
+                th:text="${m.type == 'initial'} ? 'Inicial' : (${m.type == 'purchase'} ? 'Compra' : (${m.type == 'sale'} ? 'Venta' : (${m.type == 'sale_cancel'} ? 'Cancelación' : 'Ajuste')))">Venta</span></td>
+            <td class="primary" th:text="${m.productName}">Producto</td>
+            <td class="num" data-label="Cantidad" th:classappend="${m.quantity.signum() > 0} ? 'up' : 'down'"
+                th:text="(${m.quantity.signum() > 0} ? '+' : '') + ${m.quantity.stripTrailingZeros().toPlainString()} + ' ' + ${unitShort[m.unit]}">-10 pza</td>
+            <td data-label="Motivo" th:text="${m.reason}">—</td>
+            <td data-label="Responsable" th:text="${m.userName}">Usuario</td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(log)}"><td colspan="6" class="empty">Sin movimientos.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
 </body>
 </html>

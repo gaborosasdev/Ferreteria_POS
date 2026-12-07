@@ -1,36 +1,49 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Categorías</title>
-  <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout('Categorías', 'categories', ~{::main})}">
 <body>
-  <nav><a th:href="@{/}">Inicio</a></nav>
-  <h1>Categorías</h1>
+<main>
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Administración</div>
+      <h1>Categorías</h1>
+      <p class="sub">Organiza tus productos para encontrarlos más rápido.</p>
+    </div>
+    <div class="head-actions"><a class="btn" th:href="@{/admin/categories/new}"><svg class="ic"><use href="#i-plus"/></svg>Agregar categoría</a></div>
+  </div>
 
-  <p class="msg" th:if="${message}" th:text="${message}"></p>
-  <p class="err" th:if="${error}" th:text="${error}"></p>
+  <div class="toolbar"><label class="search-box" style="max-width:520px"><svg class="ic"><use href="#i-search"/></svg>
+    <input type="search" data-filter="#cat-table" placeholder="Buscar categoría"></label></div>
 
-  <p><a class="btn" th:href="@{/admin/categories/new}">+ Nueva categoría</a></p>
+  <div class="kpis three">
+    <div class="kpi"><div class="top"><span>Categorías registradas</span></div><div class="val" th:text="${#lists.size(categories)}">0</div></div>
+    <div class="kpi"><div class="top"><span>Productos organizados</span></div><div class="val" th:text="${#numbers.formatInteger(organized, 1, 'COMMA')}">0</div></div>
+    <div class="kpi"><div class="top"><span>Categoría principal</span></div><div class="val" style="font-size:26px" th:text="${mainCategory}">—</div></div>
+  </div>
 
-  <table>
-    <thead><tr><th>Nombre</th><th>Descripción</th><th></th></tr></thead>
-    <tbody>
-      <tr th:each="c : ${categories}">
-        <td th:text="${c.name}"></td>
-        <td th:text="${c.description}"></td>
-        <td>
-          <a th:href="@{/admin/categories/{id}/edit(id=${c.id})}">Editar</a>
-          <form class="inline" th:action="@{/admin/categories/{id}/delete(id=${c.id})}" method="post"
-                onsubmit="return confirm('¿Eliminar esta categoría?');">
-            <button type="submit">Eliminar</button>
-          </form>
-        </td>
-      </tr>
-      <tr th:if="${#lists.isEmpty(categories)}"><td colspan="3">Todavía no hay categorías.</td></tr>
-    </tbody>
-  </table>
+  <section class="card flush">
+    <div class="tbl-wrap">
+      <table class="tbl rtable" id="cat-table">
+        <thead><tr><th>Nombre</th><th>Descripción</th><th class="num">Productos</th><th>Acciones</th></tr></thead>
+        <tbody>
+          <tr th:each="c : ${categories}" data-row>
+            <td class="primary strong" th:text="${c.name}">Nombre</td>
+            <td class="muted" data-label="Descripción" th:text="${c.description}">Descripción</td>
+            <td class="num" data-label="Productos" th:text="${counts.getOrDefault(c.id, 0L)}">0</td>
+            <td class="actions-cell">
+              <div class="actions">
+                <a class="icon-btn" th:href="@{/admin/categories/{id}/edit(id=${c.id})}" title="Editar"><svg class="ic sm"><use href="#i-pencil"/></svg></a>
+                <form class="inline" th:action="@{/admin/categories/{id}/delete(id=${c.id})}" method="post" data-confirm="¿Eliminar esta categoría?">
+                  <button type="submit" class="icon-btn danger" title="Eliminar"><svg class="ic sm"><use href="#i-trash"/></svg></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(categories)}"><td colspan="4" class="empty">Todavía no hay categorías.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl-foot"><span th:text="${#lists.size(categories)} + ' categorías en total'">8 categorías en total</span></div>
+  </section>
+</main>
 </body>
 </html>

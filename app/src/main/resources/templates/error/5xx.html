@@ -3,12 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Algo salió mal</title>
+  <title>Algo salió mal de nuestro lado · FerrePOS</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-  <h1>Algo salió mal</h1>
-  <p>Ocurrió un error en el sistema. Inténtalo de nuevo; si continúa, avisa al administrador.</p>
-  <p><a th:href="@{/}">Volver al inicio</a></p>
+<div class="err-page">
+  <div class="err-card">
+    <span class="brand">Ferre<b>POS</b></span>
+    <div class="err-code">Error</div>
+    <h1>Algo salió mal de nuestro lado</h1>
+    <p>Ya quedó registrado. Inténtalo de nuevo en un momento.</p>
+    <a class="btn" th:href="@{/}">Volver al inicio</a>
+  </div>
+</div>
 </body>
 </html>
