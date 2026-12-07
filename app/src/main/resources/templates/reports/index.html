@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reportes</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <nav><a th:href="@{/}">Inicio</a></nav>
+  <h1>Reportes</h1>
+
+  <div class="kpis">
+    <div class="kpi"><small>Ventas de hoy</small><strong th:text="${todaySales}">0</strong></div>
+    <div class="kpi"><small>Total de hoy</small><strong>$<span th:text="${#numbers.formatDecimal(todayTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span></strong></div>
+    <div class="kpi"><small>Productos por resurtir</small><strong th:text="${#lists.size(low)}">0</strong></div>
+  </div>
+
+  <h2>Ventas por día (últimos 30 días con ventas)</h2>
+  <table>
+    <thead><tr><th>Día</th><th class="num">Ventas</th><th class="num">Total</th><th style="width:35%"></th></tr></thead>
+    <tbody>
+      <tr th:each="d : ${daily}">
+        <td th:text="${#temporals.format(d.day, 'dd/MM/yyyy')}"></td>
+        <td class="num" th:text="${d.sales}"></td>
+        <td class="num" th:text="${#numbers.formatDecimal(d.total, 1, 'COMMA', 2, 'POINT')}"></td>
+        <td><div class="bar" th:style="'width:' + ${d.pct} + '%'"></div></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(daily)}"><td colspan="4">Todavía no hay ventas completadas.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Más vendidos</h2>
+  <table>
+    <thead><tr><th>Código</th><th>Producto</th><th class="num">Cantidad</th><th class="num">Ingresos</th></tr></thead>
+    <tbody>
+      <tr th:each="t : ${top}">
+        <td th:text="${t.sku}"></td>
+        <td th:text="${t.name}"></td>
+        <td class="num" th:text="${t.quantitySold.stripTrailingZeros().toPlainString()}"></td>
+        <td class="num" th:text="${#numbers.formatDecimal(t.revenue, 1, 'COMMA', 2, 'POINT')}"></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(top)}"><td colspan="4">Sin datos todavía.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Por resurtir</h2>
+  <table>
+    <thead><tr><th>Código</th><th>Producto</th><th class="num">Existencia</th><th class="num">Mínimo</th><th>Proveedor</th></tr></thead>
+    <tbody>
+      <tr th:each="l : ${low}" class="low">
+        <td th:text="${l.sku}"></td>
+        <td th:text="${l.name}"></td>
+        <td class="num" th:text="${l.stock.stripTrailingZeros().toPlainString()} + ' ' + ${l.unit}"></td>
+        <td class="num" th:text="${l.minStock.stripTrailingZeros().toPlainString()}"></td>
+        <td><span th:text="${l.supplier}"></span> <small th:text="${l.supplierPhone}"></small></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(low)}"><td colspan="5">Todo el inventario está por encima del mínimo.</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

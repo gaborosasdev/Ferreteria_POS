@@ -27,3 +27,9 @@ form.inline { display: inline; }
 .ticket hr { border: 0; border-top: 1px dashed #999; }
 input.qty { width: 80px; padding: 6px; font-size: 15px; }
 @media print { nav, .noprint { display: none !important; } body { max-width: none; } }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+.kpi { background: #f3f4f6; border-radius: 8px; padding: 12px 16px; }
+.kpi small { display: block; color: #6b7280; }
+.kpi strong { font-size: 26px; }
+.bar { background: #60a5fa; height: 12px; border-radius: 3px; min-width: 2px; }
+@media (max-width: 600px) { .kpis { grid-template-columns: 1fr; } }

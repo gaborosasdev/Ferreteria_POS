@@ -25,10 +25,14 @@
 
   <th:block th:if="${#strings.contains(roles,'ADMIN')}">
     <h2>Administración</h2>
+    <p><a th:href="@{/admin/reports}">Reportes</a></p>
     <p><a th:href="@{/admin/products}">Productos</a></p>
     <p><a th:href="@{/admin/categories}">Categorías</a></p>
     <p><a th:href="@{/admin/suppliers}">Proveedores</a></p>
   </th:block>
+
+  <h2>Mi cuenta</h2>
+  <p><a th:href="@{/account/password}">Cambiar contraseña</a></p>
 
   <form th:action="@{/logout}" method="post">
     <button type="submit">Cerrar sesión</button>
