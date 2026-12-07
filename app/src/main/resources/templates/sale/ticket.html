@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="'Venta #' + ${sale.id}">Ticket</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <nav><a th:href="@{/}">Inicio</a> <a th:href="@{/pos/sale}">Caja</a> <a th:href="@{/pos/sales}">Ventas</a></nav>
+  <p class="msg noprint" th:if="${message}" th:text="${message}"></p>
+  <p class="err noprint" th:if="${error}" th:text="${error}"></p>
+
+  <div class="ticket">
+    <h2>Ferretería</h2>
+    <p style="text-align:center" th:text="'Venta #' + ${sale.id}"></p>
+    <p class="cancelled" style="text-align:center" th:if="${sale.cancelled}">*** VENTA CANCELADA ***</p>
+    <hr>
+    <p>
+      Fecha: <span th:text="${#temporals.format(sale.saleDate, 'dd/MM/yyyy HH:mm')}"></span><br>
+      Cliente: <span th:text="${sale.customerName}"></span><br>
+      Atendió: <span th:text="${sale.sellerName}"></span><br>
+      Pago: <span th:text="${payments[sale.paymentMethod]}"></span>
+    </p>
+    <hr>
+    <table>
+      <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Importe</th></tr></thead>
+      <tbody>
+        <tr th:each="l : ${lines}">
+          <td th:text="${l.name}"></td>
+          <td class="num" th:text="${l.quantity.stripTrailingZeros().toPlainString()}"></td>
+          <td class="num" th:text="${#numbers.formatDecimal(l.unitPrice, 1, 'COMMA', 2, 'POINT')}"></td>
+          <td class="num" th:text="${#numbers.formatDecimal(l.subtotal, 1, 'COMMA', 2, 'POINT')}"></td>
+        </tr>
+      </tbody>
+    </table>
+    <hr>
+    <p class="total">TOTAL $<span th:text="${#numbers.formatDecimal(sale.total, 1, 'COMMA', 2, 'POINT')}"></span></p>
+    <p style="text-align:center">¡Gracias por su compra!</p>
+  </div>
+
+  <div class="noprint" style="text-align:center">
+    <button type="button" onclick="window.print()">Imprimir</button>
+    <form class="inline" th:if="${isAdmin and !sale.cancelled}"
+          th:action="@{/admin/sales/{id}/cancel(id=${sale.id})}" method="post"
+          onsubmit="return confirm('¿Cancelar esta venta y devolver las existencias?');">
+      <button type="submit">Cancelar venta</button>
+    </form>
+  </div>
+</body>
+</html>

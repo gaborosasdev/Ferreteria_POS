@@ -16,6 +16,9 @@
 
   <th:block th:if="${#strings.contains(roles,'ADMIN') or #strings.contains(roles,'SELLER')}">
     <h2>Operación</h2>
+    <p><a th:href="@{/pos/sale}">Caja (nueva venta)</a></p>
+    <p><a th:href="@{/pos/sales}">Ventas</a></p>
+    <p><a th:href="@{/pos/customers}">Clientes</a></p>
     <p><a th:href="@{/pos/stock}">Inventario</a></p>
     <p><a th:href="@{/pos/chat}">Bandeja de chats</a></p>
   </th:block>

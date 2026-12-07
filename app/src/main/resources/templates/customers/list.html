@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clientes</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <nav><a th:href="@{/}">Inicio</a> <a th:href="@{/pos/sale}">Caja</a></nav>
+  <h1>Clientes</h1>
+  <p class="msg" th:if="${message}" th:text="${message}"></p>
+  <p><a class="btn" th:href="@{/pos/customers/new}">+ Nuevo cliente</a></p>
+  <table>
+    <thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="c : ${customers}">
+        <td th:text="${c.name}"></td>
+        <td th:text="${c.phone}"></td>
+        <td th:text="${c.email}"></td>
+        <td><a th:href="@{/pos/customers/{id}/edit(id=${c.id})}">Editar</a></td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>

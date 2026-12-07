@@ -17,3 +17,13 @@ tr.inactive td { color: #9ca3af; }
 button, .btn { padding: 8px 14px; font-size: 15px; cursor: pointer; }
 form.inline { display: inline; }
 .pos { color: #166534; } .neg { color: #b91c1c; }
+.cols { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: start; }
+@media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
+.total { font-size: 28px; font-weight: 700; text-align: right; margin: 12px 0; }
+.cancelled { color: #b91c1c; font-weight: 600; }
+.ticket { max-width: 420px; margin: 0 auto; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.ticket h2 { text-align: center; margin: 0; }
+.ticket table { font-size: 14px; }
+.ticket hr { border: 0; border-top: 1px dashed #999; }
+input.qty { width: 80px; padding: 6px; font-size: 15px; }
+@media print { nav, .noprint { display: none !important; } body { max-width: none; } }

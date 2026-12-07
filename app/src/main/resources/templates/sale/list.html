@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ventas</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <nav><a th:href="@{/}">Inicio</a> <a th:href="@{/pos/sale}">Caja</a></nav>
+  <h1>Ventas recientes</h1>
+  <table>
+    <thead><tr><th>#</th><th>Fecha</th><th>Cliente</th><th>Vendedor</th><th>Pago</th><th class="num">Total</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr th:each="s : ${sales}" th:classappend="${s.cancelled} ? 'inactive'">
+        <td><a th:href="@{/pos/sales/{id}(id=${s.id})}" th:text="${s.id}"></a></td>
+        <td th:text="${#temporals.format(s.saleDate, 'dd/MM/yyyy HH:mm')}"></td>
+        <td th:text="${s.customerName}"></td>
+        <td th:text="${s.sellerName}"></td>
+        <td th:text="${payments[s.paymentMethod]}"></td>
+        <td class="num" th:text="${#numbers.formatDecimal(s.total, 1, 'COMMA', 2, 'POINT')}"></td>
+        <td th:text="${s.cancelled} ? 'Cancelada' : 'Completada'"></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(sales)}"><td colspan="7">Todavía no hay ventas.</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

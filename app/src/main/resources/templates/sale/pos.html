@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caja</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <nav><a th:href="@{/}">Inicio</a> <a th:href="@{/pos/sales}">Ventas</a> <a th:href="@{/pos/customers}">Clientes</a></nav>
+  <h1>Caja</h1>
+  <p class="msg" th:if="${message}" th:text="${message}"></p>
+  <p class="err" th:if="${error}" th:text="${error}"></p>
+
+  <div class="cols">
+    <!-- Productos -->
+    <section>
+      <h2>Productos</h2>
+      <form method="get" th:action="@{/pos/sale}">
+        <input type="text" name="q" th:value="${q}" placeholder="Nombre o código" autofocus>
+        <button type="submit">Buscar</button>
+        <a th:href="@{/pos/sale}" th:if="${q != ''}">Limpiar</a>
+      </form>
+      <table>
+        <thead><tr><th>Producto</th><th class="num">Precio</th><th class="num">Hay</th><th>Cantidad</th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${results}">
+            <td><span th:text="${p.name}"></span><br><small th:text="${p.sku}"></small></td>
+            <td class="num" th:text="${#numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td class="num" th:text="${p.stock.stripTrailingZeros().toPlainString()} + ' ' + ${p.unit}"></td>
+            <td>
+              <form th:action="@{/pos/sale/add}" method="post" class="inline">
+                <input type="hidden" name="productId" th:value="${p.id}">
+                <input type="hidden" name="q" th:value="${q}">
+                <input class="qty" type="number" name="quantity" value="1" min="0.001" step="any" required>
+                <button type="submit">Agregar</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(results)}"><td colspan="4">No hay productos con existencia para esa búsqueda.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Carrito -->
+    <section>
+      <h2>Venta actual</h2>
+      <table>
+        <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Subtotal</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="l : ${cart.lines}">
+            <td th:text="${l.name}"></td>
+            <td class="num" th:text="${l.quantity.stripTrailingZeros().toPlainString()}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(l.subtotal, 1, 'COMMA', 2, 'POINT')}"></td>
+            <td>
+              <form th:action="@{/pos/sale/remove}" method="post" class="inline">
+                <input type="hidden" name="productId" th:value="${l.productId}">
+                <button type="submit" title="Quitar">✕</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${cart.empty}"><td colspan="4">El carrito está vacío.</td></tr>
+        </tbody>
+      </table>
+
+      <p class="total">Total: $<span th:text="${#numbers.formatDecimal(cart.total, 1, 'COMMA', 2, 'POINT')}"></span></p>
+
+      <form th:action="@{/pos/sale/checkout}" method="post">
+        <div class="field">
+          <label for="customerId">Cliente</label>
+          <select id="customerId" name="customerId">
+            <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name}"
+                    th:selected="${c.id == defaultCustomerId}"></option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="paymentMethod">Forma de pago</label>
+          <select id="paymentMethod" name="paymentMethod">
+            <option th:each="p : ${payments}" th:value="${p.key}" th:text="${p.value}"></option>
+          </select>
+        </div>
+        <button type="submit" th:disabled="${cart.empty}">Cobrar</button>
+      </form>
+      <form th:action="@{/pos/sale/clear}" method="post" th:if="${!cart.empty}" style="margin-top:8px">
+        <button type="submit">Vaciar carrito</button>
+      </form>
+    </section>
+  </div>
+</body>
+</html>
