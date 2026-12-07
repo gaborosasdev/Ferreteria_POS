@@ -3,14 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <title>Inicio</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
   <h1>Bienvenido</h1>
   <p>Usuario: <strong th:text="${email}"></strong></p>
   <p>Rol: <span th:text="${roles}"></span></p>
-  <p><a th:href="@{/chat}" th:if="${#strings.contains(roles,'CUSTOMER')}">Chatear con la ferretería</a></p>
-  <p><a th:href="@{/pos/chat}" th:if="${#strings.contains(roles,'ADMIN') or #strings.contains(roles,'SELLER')}">Bandeja de chats</a></p>
-  <p><a th:href="@{/admin/categories}" th:if="${#strings.contains(roles,'ADMIN')}">Categorías</a></p>
+
+  <th:block th:if="${#strings.contains(roles,'CUSTOMER')}">
+    <p><a th:href="@{/chat}">Chatear con la ferretería</a></p>
+  </th:block>
+
+  <th:block th:if="${#strings.contains(roles,'ADMIN') or #strings.contains(roles,'SELLER')}">
+    <h2>Operación</h2>
+    <p><a th:href="@{/pos/stock}">Inventario</a></p>
+    <p><a th:href="@{/pos/chat}">Bandeja de chats</a></p>
+  </th:block>
+
+  <th:block th:if="${#strings.contains(roles,'ADMIN')}">
+    <h2>Administración</h2>
+    <p><a th:href="@{/admin/products}">Productos</a></p>
+    <p><a th:href="@{/admin/categories}">Categorías</a></p>
+    <p><a th:href="@{/admin/suppliers}">Proveedores</a></p>
+  </th:block>
+
   <form th:action="@{/logout}" method="post">
     <button type="submit">Cerrar sesión</button>
   </form>

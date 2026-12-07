@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Productos</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <nav><a th:href="@{/}">Inicio</a></nav>
+  <h1>Productos</h1>
+  <p class="msg" th:if="${message}" th:text="${message}"></p>
+  <p class="err" th:if="${error}" th:text="${error}"></p>
+
+  <form method="get" th:action="@{/admin/products}">
+    <input type="text" name="q" th:value="${q}" placeholder="Buscar por nombre o código">
+    <button type="submit">Buscar</button>
+    <a th:href="@{/admin/products}" th:if="${q != ''}">Limpiar</a>
+  </form>
+  <p><a class="btn" th:href="@{/admin/products/new}">+ Nuevo producto</a></p>
+
+  <table>
+    <thead>
+      <tr><th>Código</th><th>Nombre</th><th>Categoría</th><th class="num">Precio</th><th class="num">Existencia</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+      <tr th:each="p : ${products}" th:classappend="${!p.active} ? 'inactive'">
+        <td th:text="${p.sku}"></td>
+        <td th:text="${p.name}"></td>
+        <td th:text="${p.category.name}"></td>
+        <td class="num" th:text="${#numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}"></td>
+        <td class="num" th:text="${p.stock.stripTrailingZeros().toPlainString()} + ' ' + ${p.unit}"></td>
+        <td th:text="${p.active} ? 'Activo' : 'Inactivo'"></td>
+        <td>
+          <a th:href="@{/admin/products/{id}/edit(id=${p.id})}">Editar</a>
+          <form class="inline" th:action="@{/admin/products/{id}/toggle(id=${p.id})}" method="post">
+            <button type="submit" th:text="${p.active} ? 'Desactivar' : 'Activar'"></button>
+          </form>
+        </td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(products)}"><td colspan="7">No hay productos.</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

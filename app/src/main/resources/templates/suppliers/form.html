@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title}">Proveedor</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <nav><a th:href="@{/}">Inicio</a> <a th:href="@{/admin/suppliers}">Proveedores</a></nav>
+  <h1 th:text="${title}">Proveedor</h1>
+  <form th:action="${action}" th:object="${form}" method="post">
+    <div class="field">
+      <label for="name">Nombre</label>
+      <input id="name" type="text" th:field="*{name}" maxlength="120" required>
+      <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+    </div>
+    <div class="field">
+      <label for="phone">Teléfono (opcional)</label>
+      <input id="phone" type="text" th:field="*{phone}" maxlength="20">
+      <div class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+    </div>
+    <div class="field">
+      <label for="email">Correo (opcional)</label>
+      <input id="email" type="email" th:field="*{email}" maxlength="150">
+      <div class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+    </div>
+    <button type="submit">Guardar</button>
+    <a th:href="@{/admin/suppliers}">Cancelar</a>
+  </form>
+</body>
+</html>

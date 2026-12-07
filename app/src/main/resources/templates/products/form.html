@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title}">Producto</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <nav><a th:href="@{/}">Inicio</a> <a th:href="@{/admin/products}">Productos</a></nav>
+  <h1 th:text="${title}">Producto</h1>
+
+  <form th:action="${action}" th:object="${form}" method="post">
+    <div class="err" th:if="${#fields.hasGlobalErrors()}">
+      <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="sku">Código (SKU)</label>
+        <input id="sku" type="text" th:field="*{sku}" maxlength="40" required>
+        <div class="field-error" th:if="${#fields.hasErrors('sku')}" th:errors="*{sku}"></div>
+      </div>
+      <div class="field">
+        <label for="name">Nombre</label>
+        <input id="name" type="text" th:field="*{name}" maxlength="150" required>
+        <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="description">Descripción (opcional)</label>
+      <textarea id="description" rows="2" th:field="*{description}"></textarea>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="price">Precio de venta</label>
+        <input id="price" type="number" step="0.01" min="0" th:field="*{price}" required>
+        <div class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+      </div>
+      <div class="field">
+        <label for="cost">Costo (opcional)</label>
+        <input id="cost" type="number" step="0.01" min="0" th:field="*{cost}">
+        <div class="field-error" th:if="${#fields.hasErrors('cost')}" th:errors="*{cost}"></div>
+      </div>
+      <div class="field">
+        <label for="unit">Unidad</label>
+        <select id="unit" th:field="*{unit}">
+          <option th:each="u : ${units}" th:value="${u.key}" th:text="${u.value}"></option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="minStock">Stock mínimo (para alertas)</label>
+        <input id="minStock" type="number" step="0.001" min="0" th:field="*{minStock}" required>
+        <div class="field-error" th:if="${#fields.hasErrors('minStock')}" th:errors="*{minStock}"></div>
+      </div>
+      <div class="field">
+        <label for="categoryId">Categoría</label>
+        <select id="categoryId" th:field="*{categoryId}">
+          <option value="">-- Selecciona --</option>
+          <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"></option>
+        </select>
+        <div class="field-error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></div>
+      </div>
+      <div class="field">
+        <label for="supplierId">Proveedor (opcional)</label>
+        <select id="supplierId" th:field="*{supplierId}">
+          <option value="">Sin proveedor</option>
+          <option th:each="s : ${suppliers}" th:value="${s.id}" th:text="${s.name}"></option>
+        </select>
+      </div>
+    </div>
+
+    <p><small>La existencia no se captura aquí: se registra en <strong>Inventario</strong> con una compra o un ajuste.</small></p>
+    <button type="submit">Guardar</button>
+    <a th:href="@{/admin/products}">Cancelar</a>
+  </form>
+</body>
+</html>

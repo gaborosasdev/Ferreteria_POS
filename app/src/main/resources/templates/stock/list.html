@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventario</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <nav><a th:href="@{/}">Inicio</a></nav>
+  <h1>Inventario</h1>
+  <p class="msg" th:if="${message}" th:text="${message}"></p>
+
+  <form method="get" th:action="@{/pos/stock}">
+    <input type="text" name="q" th:value="${q}" placeholder="Buscar por nombre o código">
+    <button type="submit">Buscar</button>
+    <a th:href="@{/pos/stock}" th:if="${q != ''}">Limpiar</a>
+  </form>
+  <p><small>Las filas en amarillo están en o por debajo del stock mínimo.</small></p>
+
+  <table>
+    <thead><tr><th>Código</th><th>Producto</th><th class="num">Existencia</th><th class="num">Mínimo</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="p : ${products}" th:if="${p.active}"
+          th:classappend="${p.stock.compareTo(p.minStock) <= 0} ? 'low'">
+        <td th:text="${p.sku}"></td>
+        <td th:text="${p.name}"></td>
+        <td class="num" th:text="${p.stock.stripTrailingZeros().toPlainString()} + ' ' + ${p.unit}"></td>
+        <td class="num" th:text="${p.minStock.stripTrailingZeros().toPlainString()}"></td>
+        <td><a th:href="@{/pos/stock/{id}(id=${p.id})}">Registrar / ver movimientos</a></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(products)}"><td colspan="5">No hay productos.</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

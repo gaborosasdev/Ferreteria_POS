@@ -1,13 +1,19 @@
-body { font-family: system-ui, sans-serif; max-width: 900px; margin: 0 auto; padding: 16px; color: #1f2937; }
+body { font-family: system-ui, sans-serif; max-width: 960px; margin: 0 auto; padding: 16px; color: #1f2937; }
 nav a { margin-right: 12px; }
 table { border-collapse: collapse; width: 100%; margin-top: 12px; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e7eb; }
 th { background: #f3f4f6; }
+td.num, th.num { text-align: right; }
+tr.low td { background: #fef3c7; }
+tr.inactive td { color: #9ca3af; }
 .msg { background: #dcfce7; padding: 8px 12px; border-radius: 6px; }
 .err { background: #fee2e2; padding: 8px 12px; border-radius: 6px; }
 .field { margin: 12px 0; }
 .field label { display: block; font-weight: 600; margin-bottom: 4px; }
 .field input, .field textarea, .field select { width: 100%; padding: 8px; font-size: 16px; box-sizing: border-box; }
 .field-error { color: #b91c1c; font-size: 14px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+@media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
 button, .btn { padding: 8px 14px; font-size: 15px; cursor: pointer; }
 form.inline { display: inline; }
+.pos { color: #166534; } .neg { color: #b91c1c; }

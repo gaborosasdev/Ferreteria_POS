@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="'Inventario - ' + ${product.name}">Inventario</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <nav><a th:href="@{/}">Inicio</a> <a th:href="@{/pos/stock}">Inventario</a></nav>
+  <h1 th:text="${product.name}">Producto</h1>
+  <p>Código <strong th:text="${product.sku}"></strong> ·
+     Existencia actual: <strong th:text="${product.stock.stripTrailingZeros().toPlainString()} + ' ' + ${product.unit}"></strong> ·
+     Mínimo: <span th:text="${product.minStock.stripTrailingZeros().toPlainString()}"></span></p>
+
+  <p class="msg" th:if="${message}" th:text="${message}"></p>
+
+  <h2>Registrar movimiento</h2>
+  <form th:action="@{/pos/stock/{id}(id=${product.id})}" th:object="${form}" method="post">
+    <div class="err" th:if="${#fields.hasGlobalErrors()}">
+      <p th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="type">Tipo</label>
+        <select id="type" th:field="*{type}">
+          <option value="purchase">Compra a proveedor (entrada)</option>
+          <option value="adjustment">Ajuste manual (merma, conteo físico…)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="quantity">Cantidad</label>
+        <input id="quantity" type="number" step="0.001" th:field="*{quantity}" required>
+        <small>Compra: número positivo. Ajuste: positivo suma, negativo resta.</small>
+        <div class="field-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="reason">Motivo (obligatorio en ajustes)</label>
+      <input id="reason" type="text" th:field="*{reason}" maxlength="255">
+      <div class="field-error" th:if="${#fields.hasErrors('reason')}" th:errors="*{reason}"></div>
+    </div>
+    <button type="submit">Registrar</button>
+  </form>
+
+  <h2>Últimos movimientos</h2>
+  <table>
+    <thead><tr><th>Fecha</th><th>Tipo</th><th class="num">Cantidad</th><th class="num">Quedó en</th><th>Motivo</th><th>Usuario</th></tr></thead>
+    <tbody>
+      <tr th:each="m : ${movements}">
+        <td th:text="${#temporals.format(m.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+        <td th:text="${m.type}"></td>
+        <td class="num" th:classappend="${m.quantity.signum() > 0} ? 'pos' : 'neg'"
+            th:text="${m.quantity.stripTrailingZeros().toPlainString()}"></td>
+        <td class="num" th:text="${m.stockAfter != null} ? ${m.stockAfter.stripTrailingZeros().toPlainString()} : '—'"></td>
+        <td th:text="${m.reason}"></td>
+        <td th:text="${m.userName}"></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(movements)}"><td colspan="6">Sin movimientos.</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>
