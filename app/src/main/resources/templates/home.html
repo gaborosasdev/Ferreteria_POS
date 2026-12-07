@@ -10,6 +10,7 @@
   <p>Rol: <span th:text="${roles}"></span></p>
   <p><a th:href="@{/chat}" th:if="${#strings.contains(roles,'CUSTOMER')}">Chatear con la ferretería</a></p>
   <p><a th:href="@{/pos/chat}" th:if="${#strings.contains(roles,'ADMIN') or #strings.contains(roles,'SELLER')}">Bandeja de chats</a></p>
+  <p><a th:href="@{/admin/categories}" th:if="${#strings.contains(roles,'ADMIN')}">Categorías</a></p>
   <form th:action="@{/logout}" method="post">
     <button type="submit">Cerrar sesión</button>
   </form>

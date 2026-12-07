@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Categorías</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <nav><a th:href="@{/}">Inicio</a></nav>
+  <h1>Categorías</h1>
+
+  <p class="msg" th:if="${message}" th:text="${message}"></p>
+  <p class="err" th:if="${error}" th:text="${error}"></p>
+
+  <p><a class="btn" th:href="@{/admin/categories/new}">+ Nueva categoría</a></p>
+
+  <table>
+    <thead><tr><th>Nombre</th><th>Descripción</th><th></th></tr></thead>
+    <tbody>
+      <tr th:each="c : ${categories}">
+        <td th:text="${c.name}"></td>
+        <td th:text="${c.description}"></td>
+        <td>
+          <a th:href="@{/admin/categories/{id}/edit(id=${c.id})}">Editar</a>
+          <form class="inline" th:action="@{/admin/categories/{id}/delete(id=${c.id})}" method="post"
+                onsubmit="return confirm('¿Eliminar esta categoría?');">
+            <button type="submit">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(categories)}"><td colspan="3">Todavía no hay categorías.</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

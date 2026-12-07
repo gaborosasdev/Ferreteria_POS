@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title}">Categoría</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+  <nav><a th:href="@{/}">Inicio</a> <a th:href="@{/admin/categories}">Categorías</a></nav>
+  <h1 th:text="${title}">Categoría</h1>
+
+  <form th:action="${action}" th:object="${form}" method="post">
+    <div class="field">
+      <label for="name">Nombre</label>
+      <input id="name" type="text" th:field="*{name}" maxlength="80" required>
+      <div class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+    </div>
+    <div class="field">
+      <label for="description">Descripción (opcional)</label>
+      <input id="description" type="text" th:field="*{description}" maxlength="255">
+      <div class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+    </div>
+    <button type="submit">Guardar</button>
+    <a th:href="@{/admin/categories}">Cancelar</a>
+  </form>
+</body>
+</html>
