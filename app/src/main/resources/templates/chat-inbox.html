@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Bandeja de chats</title>
+</head>
+<body>
+  <h1>Conversaciones de clientes</h1>
+  <p><a th:href="@{/}">Inicio</a> · <a th:href="@{/pos/chat}">Actualizar</a></p>
+  <p th:if="${#lists.isEmpty(items)}">No hay conversaciones activas.</p>
+  <ul>
+    <li th:each="i : ${items}">
+      <a th:href="@{/pos/chat/{id}(id=${i.conversationId})}"
+         th:text="'#' + ${i.conversationId} + ' — ' + ${i.customerName}"></a>
+      <span th:text="${i.assigned} ? '(la atiendo yo)' : (${i.status} == 'transferred' ? '(pidió vendedor)' : '(atiende el bot)')"></span>
+    </li>
+  </ul>
+</body>
+</html>

@@ -20,6 +20,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/api/health", "/css/**", "/js/**").permitAll()
+                .requestMatchers("/chat").hasRole("CUSTOMER")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/pos/**").hasAnyRole("ADMIN", "SELLER")
                 .anyRequest().authenticated())
